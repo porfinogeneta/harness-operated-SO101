@@ -84,6 +84,11 @@ open_gripper() / close_gripper(force=)
 go_home()
 ```
 
+### Storage (Git LFS)
+- Media under `runs/` and `images/` (`jpg`, `jpeg`, `png`, `webp`, `mp4`) is stored with Git LFS, configured in `.gitattributes`.
+- Text files (`run.md`, `steps.jsonl`, `SKILL.md`) stay in regular git so they diff and review normally.
+- After cloning, run `git lfs install` once so frames are fetched and tracked correctly.
+
 ## Known risks
 
 - A single success can be luck, especially on a low-cost arm with backlash and no force sensing. That is the reason for N = 3 and varied conditions.
