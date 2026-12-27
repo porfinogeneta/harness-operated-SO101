@@ -4,20 +4,20 @@ One folder per episode: `runs/<YYYYMMDD-HHMMSS>-<task-slug>/`
 
 ```
 run.md          # frontmatter + short narrative
-steps.jsonl     # one JSON object per primitive call
-frames/         # step-<NNN>-<camera>.jpg (raw) and step-<NNN>-<camera>-grid.jpg (overlay)
+steps.jsonl     # one JSON object per tool call
+frames/         # step-<NNN>-<camera>.jpg, once frames can be saved (no tool does this yet)
 ```
 
 ## run.md frontmatter
 
 ```yaml
-task: sort socks — move red sock to bin A
-skill_used: pick-flat-sock        # or "none (improvised)"
+task: pick up the red cube
+skill_used: pick-cube             # or "none (improvised)"
 outcome: success                  # success | partial | failure | aborted
 verification: human               # human | auto
-auto_check: "sock visible in bin A on cam2"   # what was checked, if auto
+auto_check: "cube off the table in side_left and side_right"   # what was checked, if auto
 human_feedback: "ok"              # free text, verbatim
-failure_mode: null                # short label if not success, e.g. "sock slipped on lift"
+failure_mode: null                # short label if not success, e.g. "cube slipped on lift"
 ```
 
 Body: 3–10 lines — what you intended, what happened, what surprised you.
@@ -25,10 +25,11 @@ Body: 3–10 lines — what you intended, what happened, what surprised you.
 ## steps.jsonl line
 
 ```json
-{"step": 7, "t": "12:03:41", "tool": "move", "args": {"forward": 2.0, "up": -3.0},
- "pose_before": {}, "pose_after": {}, "frames": ["frames/step-007-cam1-grid.jpg"],
- "note": "descending to sock at C4"}
+{"step": 7, "t": "12:03:41", "tool": "move_up", "args": {"z": -3.0},
+ "status": "ok", "warnings": [],
+ "pose_before": {"ee.x": 0.24, "ee.y": 0.0, "ee.z": 0.05}, "pose_after": {"ee.x": 0.24, "ee.y": 0.0, "ee.z": 0.02},
+ "frames": [], "note": "descending to cube; side_left shows jaws around it"}
 ```
 
-`pose_*` use whatever `get_pose()` returns. Log failures and errors too.
+`pose_*` use the keys of the pose JSON in tool replies. Log failures and errors too.
 Failed runs are as valuable as successful ones; never delete them.

@@ -39,7 +39,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 - A skill is **proposed, not written directly**. After **N = 3** consistent successes of the same kind of sub-task, the harness drafts it into `skills/_proposed/` and cites the supporting run IDs. A human promotes it into `skills/`.
 - Three identical-condition successes are weak evidence. Prefer varied starting conditions (different cell, sock orientation, lighting), and say so in the proposal if they were not varied.
 - Frontmatter holds `status`, `success_rate`, `supporting_runs`, `primitives`, preconditions, postconditions, parameters and recovery links.
-- **`last_verified` is mandatory.** Only `learn/reverify-skill.md` updates it.
+- **`last_verified` is mandatory.** It is set when a skill is proposed; after that only `learn/reverify-skill.md` updates it.
 - Postconditions must be checkable from camera frames. That enables automatic verification, so humans are needed for bootstrapping and re-verification instead of for every run.
 
 ### Failures and recovery
@@ -52,13 +52,14 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 ### Images and perception
 - Robot state is more than joint positions. It is also what is happening in the scene.
-- There are **three cameras**. All three are logged per step.
-- A human-written script captures frames and overlays a **virtual grid** with labelled cells and the robot base marked. The harness uses it to see where things are and where the robot is.
+- There are **three cameras** (`side_left`, `side_right`, `wrist`). Every tool reply includes all three images.
+- Saving frames to disk is not possible yet, so the `frames/` and `images/` parts of this design wait for that.
+- Planned, not built: a **virtual grid** overlay with labelled cells and the robot base marked, to help the harness see where things are and where the robot is.
 - For the grid to work as grounding, cell labels should map to workspace coordinates the primitives can use. With cameras that assume a table plane, height is not observed. How height is handled should be documented per camera.
 - Skills reference images by path under `images/<skill-name>/` and load them on demand. Images are expensive in context and are used as success/failure examples, not as the control signal.
 
 ### Constraints
-- **Hard constraints** (joint limits, workspace bounds, speed, gripper force, forbidden regions) are enforced in the MCP server code. `constraints/hard.md` only documents them. The harness cannot edit them. If the server rejects a command, the harness stops and tells the human.
+- **Hard constraints** (joint limits, workspace bounds, speed, gripper force, forbidden regions) belong in the MCP server code. `constraints/hard.md` documents which are enforced today and which are not. The harness cannot edit them. If the server rejects or clips a command and that blocks the task, the harness stops and tells the human.
 - **Soft constraints** are guidelines and observations the harness learns (`learn/understand-environment.md`). Each entry has provenance: source (run ID or human), date and confidence. Human entries override harness entries. Contradicted entries are marked superseded, not silently deleted.
 
 ### Scripts
@@ -72,16 +73,16 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 ## Robot interface
 
-An MCP server. The primitive list is **provisional**, and the server's live tool list is the source of truth. Expected shape:
+The MCP server `so101-sim`, a simulated SO-101 with one red cube on a white table. It runs over HTTP at `http://127.0.0.1:8765/mcp`. How to start it, replies, cameras and quirks: `scripts/README.md`. The server's live tool list is the source of truth.
 
 ```
-get_pose()                  # reach, height, base_angle, pitch, roll, grip — same units as commands
-rotate_base(degrees)        # absolute
-move(forward=, up=)         # cm, signed, relative, preserves pitch
-tilt_gripper(degrees)       # absolute, world-referenced
-roll_gripper(degrees)       # absolute
-open_gripper() / close_gripper(force=)
-go_home()
+get_robot_state()           # look only: pose + 3 camera images
+move_forward(x)             # cm, relative, + away from base
+move_sideways(y)            # cm, relative, + left
+move_up(z)                  # cm, relative, + up
+open_gripper(percentage)    # absolute, 0 closed .. 100 open
+rotate_gripper(degrees)     # wrist roll, relative
+move_position("HOME")       # start pose; also sets the jaws
 ```
 
 ### Storage (Git LFS)
@@ -99,8 +100,8 @@ go_home()
 
 ## Suggested order of work
 
-1. Control primitives, camera capture, grid overlay and calibration (human).
-2. Fill in `constraints/hard.md` and enforce the limits in the server.
+1. Frame saving, grid overlay and calibration (human). Control tools and camera images exist in simulation.
+2. Review `constraints/hard.md` and add the missing limits before using real hardware.
 3. Run logging.
 4. Hand-run one skill (pick a sock) to learn what a skill needs to contain, then adjust `skills/_template/`.
 5. Let the harness propose skills and recovery skills from runs.
@@ -108,9 +109,11 @@ go_home()
 
 ## Status
 
-Scaffold only. Nothing has been run on hardware yet. Open items:
+Scaffold plus a simulated robot server. No episodes logged, no skills, nothing run on hardware. Open items:
 
-- [ ] Finalize the MCP primitive list and update `scripts/README.md`
-- [ ] Write and document the capture and grid-overlay script (3 cameras)
-- [ ] Fill in `constraints/hard.md` with real limits and where each is enforced
+- [x] MCP tool list documented in `scripts/README.md`
+- [x] Simulation limits documented in `constraints/hard.md`
+- [ ] Save camera frames from the server so runs and skills can keep images
+- [ ] Grid overlay and calibration
+- [ ] Add socks and bins to the simulation
 - [ ] Hand-run a first skill and revise the skill template

@@ -1,6 +1,6 @@
 # learn/write-script — when and how to write a helper script
 
-Write a script **only if** the same multi-step computation or data handling is needed repeatedly and cannot be done with primitives plus reasoning (e.g. segmenting socks by colour in a frame, converting a grid cell to a target pose).
+Write a script **only if** the same multi-step computation or data handling is needed repeatedly and cannot be done with primitives plus reasoning (e.g. computing the relative moves to a target position, summarising poses across logged runs).
 
 1. Check `scripts/` and `scripts/learned/` first; reuse if something fits.
 2. Put it in `scripts/learned/<name>.py` with a docstring: purpose, inputs, outputs, an example call.

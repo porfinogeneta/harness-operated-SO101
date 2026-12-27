@@ -4,8 +4,8 @@ Soft constraints are guidelines and observations in `constraints/soft.md`. Hard 
 
 **When:** at the start of a session in a new setup, and whenever a run reveals something about the environment.
 
-1. Capture grid-overlaid frames from all three cameras with the arm at `go_home()`. Describe: workspace extent in grid cells, where the bins/targets are, surface, lighting, reflective or occluded areas, what each camera sees best.
-2. Probe carefully (small moves, human watching) only to learn something specific, e.g. the reachable cell range.
+1. Call `move_position("HOME")` (not while holding something: it sets the jaws) and look at the three returned images. Describe: workspace extent, where the objects/targets are, surface, lighting, reflective or occluded areas, what each camera sees best.
+2. Probe carefully (small moves, human watching) only to learn something specific, e.g. the reachable x/y range.
 3. Write each observation as one entry:
 
 ```
