@@ -1,7 +1,7 @@
 ---
 name: pick-cube
 description: Pick up the red 4 cm cube from the sim table with a top grasp, locating it from the camera frames
-status: verified
+status: stale                      # the cube is no longer in the sim (2026-12-28)
 last_verified: 2026-12-27
 verified_by: human                  # all 3 successes confirmed by human
 success_rate: 3/4
@@ -47,6 +47,7 @@ Paths are relative to this folder. Read `constraints.md` first.
 - Jaws stop near 9 and the cube slips: grasp too shallow. Go deeper along the pointing direction.
 
 ## Notes
+- 2026-12-28: the sim object changed from the cube to a sock, so this skill cannot be run or re-verified. `scripts/locate_cube.py` only fits a 4 cm cube. The grasp facts may still help with other objects.
 - Weak evidence on variety: all runs in one sim on one day, cube always front-left (y about 0.17-0.22); the right side is untested.
 - 3/4 counts run 20261227-191150 (failure, before locate_cube.py existed).
 - The 0.8 cm offset comes from runs 193635 and 193758 only.

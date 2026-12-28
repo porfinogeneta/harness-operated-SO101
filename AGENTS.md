@@ -1,11 +1,11 @@
 # AGENTS.md — SO101 self-improving harness
 
 You operate an SO101 robot arm through an MCP server. Your goal is to complete tasks
-(first: sock sorting) and to get better at them by recording what you do and distilling
+and to get better at them by recording what you do and distilling
 it into reusable skills. Read this file first; load other files only when needed.
 
-**Current setup:** the arm is simulated (server `so101-sim`), and the only object is a red
-4 cm cube. There are no socks or bins yet.
+**Current setup:** the arm is simulated (server `so101-sim`). What is in the scene is recorded in
+`constraints/soft.md`.
 
 ## Start here
 

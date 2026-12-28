@@ -21,7 +21,9 @@ claude mcp add --transport http so101-sim http://127.0.0.1:8765/mcp     # Claude
 
 Live view for humans only: http://127.0.0.1:8765/view (the harness must not rely on it).
 
-The scene is a white table, the arm and one red 4 cm cube that starts at a random spot in front of the arm. There are no socks or bins. The cube is re-placed only when the server is restarted.
+The scene and how it resets are recorded in `constraints/soft.md`.
+
+The server runs the code as it was when started. **Restart it after changing the server or simulator code.** (Checked against the code of 2026-12-28.)
 
 ## Coordinates
 
@@ -34,7 +36,8 @@ The primitives, their arguments and quirks are listed in `skills/index/SKILL.md`
 ## Replies
 
 Every tool returns:
-1. a JSON result (not for `get_robot_state`): `status` is `ok` or `completed_with_warnings`, plus `warnings` when there are any. `open_gripper` adds `gripper_opening`; `rotate_gripper` adds `wrist_roll_degrees` and `rotated_degrees`
+1. a JSON result (not for `get_robot_state`): `status` is `ok` or `completed_with_warnings`, plus `warnings` when there are any. `open_gripper` adds `gripper_opening`; `rotate_gripper` adds `wrist_roll_degrees` and `rotated_degrees`; `move_position` returns `status` only
+   - movement tools wait up to 2 s after the last command for the joints to arrive (within 1.5 deg, jaws 2), then report `completed_with_warnings`
 2. the gripper pose as JSON: `ee.x`, `ee.y`, `ee.z` (m), `ee.wx`, `ee.wy`, `ee.wz` (axis-angle, rad), `ee.gripper_pos` (0 to 100). `ee` is the point between the fingertips
 3. one labelled image per camera
 
@@ -48,7 +51,7 @@ An argument outside its range is an error and nothing moves. A target outside th
 | `side_right` | Fixed, above the table on the robot's right (-y). Base left of centre, arm reaches toward image right |
 | `wrist` | On the gripper, looking along the fingers. Jaw tips at the bottom of the image |
 
-All are 640x480.
+All are 640x480. In the wrist view the moving jaw leaves the image when the gripper is wide open.
 
 ## Not available yet
 

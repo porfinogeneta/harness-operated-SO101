@@ -27,3 +27,9 @@ Format and rules: `learn/understand-environment.md`. Human entries override harn
       source: 20261227-193758-pick-red-cube · date: 2026-12-27 · confidence: med
 - [observation] The gripper points about 52 deg down, so level jaws are only possible roughly sideways to the arm; for some cube yaws, trade squareness against tilt (7.6 deg off the face with 9 deg tilt worked).
       source: 20261227-194449-pick-red-cube · date: 2026-12-27 · confidence: low
+- [observation] The sim object is now a red sock, not the 4 cm cube; entries that name the cube were observed with the cube and are untested on the sock. Affects skill pick-cube.
+      source: human (asked for a check against server code) · date: 2026-12-28 · confidence: high
+- [observation] Scene: a white table, the arm and one red sock (soft two-layer deformable tube, about 20 x 7 cm, lying flat and loosely bent in an L: open cuff at one end, toe at the other). No bins or other objects. A server still describing another object is running old code.
+      source: human (asked for a check against server code) · date: 2026-12-28 · confidence: high
+- [observation] The sock is bent at random and dropped 16-28 cm from the base, within 60 deg of straight ahead, then settles for 2 s. This happens on the first tool call or live-view open after the server starts. No tool resets it (move_position HOME does not); only a server restart does.
+      source: human (asked for a check against server code) · date: 2026-12-28 · confidence: high

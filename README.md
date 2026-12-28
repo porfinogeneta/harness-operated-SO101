@@ -1,6 +1,6 @@
 # Harness-operated SO101
 
-A task-agnostic scaffold that lets **any agent harness** operate an SO101 robot arm, complete a task, and get better at it over time. The first task is sock sorting, but the pipeline is built to be task-independent.
+A task-agnostic scaffold that lets **any agent harness** operate an SO101 robot arm, complete a task, and get better at it over time. The pipeline is task-independent.
 
 The scaffold is plain files (markdown, scripts, logs) plus an MCP server for robot control. Any harness that can read files, run commands and call MCP tools can use it. No harness-specific API is needed.
 
@@ -34,11 +34,11 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 ## Design decisions
 
 ### Skills
-- A skill is a reusable sub-task ("pick a flat sock"), not a whole episode and not a single primitive. The hierarchy is primitives (code) → skills → tasks.
+- A skill is a reusable sub-task, not a whole episode and not a single primitive. The hierarchy is primitives (code) → skills → tasks.
 - A skill's folder holds everything about it, so loading one skill gives its whole context. Its scripts stay with it; other skills call them by path, found through the index.
 - The skill map is generated from frontmatter, so it cannot silently fall behind.
 - A skill is **proposed, not written directly**. After **N = 3** consistent successes of the same kind of sub-task, the harness drafts it into `skills/_proposed/`, moves its runs and scripts there, and cites the run IDs. A human promotes it into `skills/`.
-- Three identical-condition successes are weak evidence. Prefer varied starting conditions (different cell, sock orientation, lighting), and say so in the proposal if they were not varied.
+- Three identical-condition successes are weak evidence. Prefer varied starting conditions (different position, orientation, lighting), and say so in the proposal if they were not varied.
 - Frontmatter holds `status`, `success_rate`, `supporting_runs`, `primitives`, `provides`, `uses`, preconditions, postconditions and parameters.
 - **`last_verified` is mandatory.** It is set when a skill is proposed; after that only `learn/reverify-skill.md` updates it.
 - Postconditions must be checkable from camera frames. That enables automatic verification, so humans are needed for bootstrapping and re-verification instead of for every run.
@@ -75,7 +75,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 ## Robot interface
 
-The MCP server `so101-sim`, a simulated SO-101 with one red cube on a white table. It runs over HTTP at `http://127.0.0.1:8765/mcp`. How to start it, replies, cameras and quirks: `scripts/README.md`. The server's live tool list is the source of truth.
+The MCP server `so101-sim`, a simulated SO-101 on a white table. It runs over HTTP at `http://127.0.0.1:8765/mcp`. How to start it, replies, cameras and quirks: `scripts/README.md`. The server's live tool list is the source of truth.
 
 ```
 get_robot_state()           # look only: pose + 3 camera images
@@ -104,16 +104,14 @@ move_position("HOME")       # start pose; also sets the jaws
 
 1. Grid overlay and calibration (human). Control tools and camera images exist in simulation.
 2. Review `constraints/hard.md` and add the missing limits before using real hardware.
-3. Add socks and bins to the simulation.
-4. Hand-run a sock skill to check that the skill template holds up.
-5. Evaluate: run the same task with two or three different harnesses and compare success rates. This tests whether the scaffold carries the intelligence or the harness does.
+3. Hand-run a new skill to check that the skill template holds up.
+4. Evaluate: run the same task with two or three different harnesses and compare success rates. This tests whether the scaffold carries the intelligence or the harness does.
 
 ## Status
 
-Simulated arm with one red cube. One verified skill (`pick-cube`) and five logged runs; nothing run on hardware. Open items:
+Simulated arm; nothing run on hardware. Skills and their status: `skills/index/SKILL.md`. Open items:
 
 - [x] MCP tool list documented in `skills/index/SKILL.md`
 - [x] Simulation limits documented in `constraints/hard.md`
 - [ ] Save camera frames from the server itself
 - [ ] Grid overlay and calibration
-- [ ] Add socks and bins to the simulation
