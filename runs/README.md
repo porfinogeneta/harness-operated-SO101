@@ -1,11 +1,16 @@
 # Run log format
 
-One folder per episode: `runs/<YYYYMMDD-HHMMSS>-<task-slug>/`
+One folder per episode, named `<YYYYMMDD-HHMMSS>-<task-slug>/`.
+
+| Episode | Goes in |
+|---|---|
+| Uses one skill | `skills/<name>/runs/` (`skills/_proposed/<name>/runs/` for a draft) |
+| Uses several skills, or no skill yet | `runs/` |
 
 ```
 run.md          # frontmatter + short narrative
 steps.jsonl     # one JSON object per tool call
-frames/         # step-<NNN>-<camera>.jpg, once frames can be saved (no tool does this yet)
+frames/         # step-<NNN>-<camera>.jpg, copied from the harness's tool-results folder
 ```
 
 ## run.md frontmatter

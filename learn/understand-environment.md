@@ -1,6 +1,6 @@
 # learn/understand-environment — building soft constraints
 
-Soft constraints are guidelines and observations in `constraints/soft.md`. Hard safety limits live in code and `constraints/hard.md`; never edit those.
+Soft constraints are guidelines and observations. **You decide where each one goes:** if it could matter to more than one skill (arm, cameras, table, lighting), `constraints/soft.md`; if it only matters to one, that skill's `constraints.md`. Unsure: general. Hard safety limits live in code and `constraints/hard.md`; never edit those.
 
 **When:** at the start of a session in a new setup, and whenever a run reveals something about the environment.
 

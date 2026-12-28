@@ -1,6 +1,8 @@
 # scripts/
 
-Human-written control and perception tooling. **Read-only for the harness.** Harness-written helpers go in `learned/` (see `learn/write-script.md`). There are no human-written scripts yet.
+Human-written control and perception tooling. **Read-only for the harness.** Harness-written helpers go in `learned/` or in a skill's `scripts/` (see `learn/write-script.md`).
+
+`build_skill_index.py` rebuilds the skill map in `skills/index/SKILL.md` from skill frontmatter; its tests are `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. It was added at the human's request.
 
 This file is the reference for the robot MCP server. If it disagrees with the server's live tool list, the live list wins.
 
@@ -71,4 +73,4 @@ Seen in the simulator on 2026-12-27. Each is from one or a few trials, so re-che
 ## Not available yet
 
 - **Grid overlay and cell-to-coordinate mapping.** Work from the raw images and the returned pose.
-- **Saving frames to disk.** The harness sees images in tool replies but no tool writes them to a file. Until one does, runs record what was seen in text.
+- **A tool that saves frames.** The robot server does not write images to disk. The harness keeps a file of each returned image in its tool-results folder; copy from there into the run's `frames/`.
