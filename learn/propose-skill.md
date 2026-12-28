@@ -15,4 +15,4 @@
 9. Run `python3 scripts/build_skill_index.py`.
 10. Tell the human: skill name, supporting run IDs, what varied, what did not.
 
-**Human approves:** they move the folder to `skills/<name>/` and set `status: verified`. **Human rejects:** move the draft's runs and scripts back to the top level, delete the draft, and record the reason in `constraints/soft.md` or the run notes if it says something about the environment. Rebuild the index either way.
+**Human approves:** they move the folder to `skills/<name>/` and set `status: verified`. **Human rejects:** move the draft's runs and scripts back to the top level and every entry in its `constraints.md` back to `constraints/soft.md` (provenance intact), then delete the draft, and record the reason in `constraints/soft.md` or the run notes if it says something about the environment. Rebuild the index either way.

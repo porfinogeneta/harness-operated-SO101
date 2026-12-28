@@ -20,7 +20,9 @@ def parse_frontmatter(text):
         raise ValueError("no frontmatter block")
     data, key = {}, None
     for raw in match.group(1).splitlines():
-        line = re.sub(r"\s+#\s.*$", "", raw).rstrip()
+        # a description is prose, so a "#" in it is not a comment
+        line = raw if raw.startswith("description:") else re.sub(r"\s+#\s.*$", "", raw)
+        line = line.rstrip()
         if not line or line.lstrip().startswith("#"):
             continue
         item = re.match(r"\s+-\s+(.*)", line)
@@ -49,13 +51,20 @@ def read_skill(root, path):
     folder = path.parent.relative_to(root).as_posix()
     if path.parent.parent.name == "_proposed":
         data["status"] = "proposed"
+    items = data.get("provides") or []
+    if items == "[]":
+        items = []
+    if not isinstance(items, list):
+        raise ValueError(f'{rel}: provides must be a list of "- item" lines')
     provides = []
-    for item in data.get("provides") or []:
+    for item in items:
         target, dash, about = item.partition(" — ")
         if dash:
             if not (path.parent / target).exists():
                 raise ValueError(f"{rel}: provides a missing path: {target}")
             item = f"`{folder}/{target}` — {about}"
+        elif item.startswith("scripts/"):
+            raise ValueError(f'{rel}: write a script as "scripts/<name> — what it gives", got: {item}')
         provides.append(item)
     data["provides"] = provides
     data["path"] = f"`{folder}/`"

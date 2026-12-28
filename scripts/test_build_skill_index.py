@@ -66,6 +66,26 @@ class BuildSkillIndexTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "scripts/gone.py"):
             build(self.root)
 
+    def test_keeps_spaced_hash_in_description(self):
+        self.skill("sort", description="sort socks # pairs")
+        self.assertIn("| sort socks # pairs |", build(self.root))
+
+    def test_empty_provides_list_adds_nothing(self):
+        self.skill("pick", extra="provides: []\n")
+        self.assertNotIn("provides:", build(self.root))
+
+    def test_provides_must_be_a_list(self):
+        self.skill("pick", extra="provides: A procedure\n")
+        with self.assertRaisesRegex(ValueError, "skills/pick/SKILL.md.*list"):
+            build(self.root)
+
+    def test_script_without_separator_raises(self):
+        for item in ("scripts/gone.py - finds things", "scripts/gone.py"):
+            with self.subTest(item=item):
+                self.skill("pick", extra=f"provides:\n  - {item}\n")
+                with self.assertRaisesRegex(ValueError, "scripts/gone.py"):
+                    build(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

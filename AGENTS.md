@@ -28,7 +28,7 @@ Read `skills/index/SKILL.md`: the robot primitives and the map of all skills wit
 ## Rules
 
 1. **Primitives come from the MCP server's tool list.** The index describes them but may be stale; the live tool list wins.
-2. **Check skills first.** Read the skill map in `skills/index/SKILL.md`. Use a matching skill if one exists and its `last_verified` is recent (see `learn/reverify-skill.md`). Otherwise improvise from primitives.
+2. **Check skills first.** Read the skill map in `skills/index/SKILL.md`. Run only `status: verified` skills; `proposed`, `stale` and `deprecated` ones need the human's say-so. Use a matching one if its `last_verified` is recent (see `learn/reverify-skill.md`). Otherwise improvise from primitives.
 3. **Always log.** Every episode follows `learn/run-and-log.md`, including failures.
 4. **Look before and after every action.** Call `get_robot_state` before the first move; every tool reply then includes the pose and all camera images. Check them; do not act on a stale view.
 5. **Never edit** `constraints/hard.md` or human-written files in `scripts/`. If a hard limit blocks you, stop and tell the human.

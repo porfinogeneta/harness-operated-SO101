@@ -5,7 +5,7 @@ description: Start here — the map of all skills, what each provides, and the r
 
 # Skill index
 
-1. Read the skill map below and pick the skill whose description fits the task.
+1. Read the skill map below and pick the skill whose description fits the task. Run only `status: verified` skills; `proposed`, `stale` and `deprecated` ones need the human's say-so.
 2. Open only that skill's folder: `SKILL.md`, and `constraints.md` if present. Load `runs/` and `images/` when you need them.
 3. Before writing a script, check what other skills already provide. Call theirs by path.
 4. No skill fits: improvise from the primitives and log in the top-level `runs/`.
@@ -27,11 +27,11 @@ From the MCP server `so101-sim`. **The server's live tool list wins** if it diff
 There is no tool to tilt the gripper, rotate the base, set grip force, move to an absolute position or reset the scene. Replies, coordinates and cameras: `scripts/README.md`.
 
 Quirks seen in the simulator on 2026-12-27, each from one or a few trials:
-- A large move near the table can end far from the target. Move in small steps and read the returned pose.
+- A large move near the table can end far from the target. `move_forward(30)` from x 0.27 at z 0.01 ended at x 0.24 with y shifted 4 cm. Move in small steps and read the returned pose.
 - `move_sideways(10)` moved about 9 cm.
 - At the table floor the arm can sit just under z = 0.01, and a horizontal move then warns that `ee.z` was clipped.
 - `move_position("HOME")` dropped a held cube, because it also sets the jaws.
-- Neither the opening value nor a warning proves a grasp: lift, then check the cameras.
+- Neither the opening value nor a warning proves a grasp (a held cube once read 1.5 with `status: ok`): lift, then check the cameras.
 
 ## Skill map
 
