@@ -7,6 +7,10 @@ verified_by: human                  # human | auto
 success_rate: 3/3                   # successes/attempts across supporting runs
 supporting_runs:                    # run folder names from runs/
   - 20260101-120000-pick-cube
+provides:                           # what others can reuse; shown in the skill map
+  - scripts/<name>.py — what it gives
+  - A procedure, described in one line
+uses: []                            # other skills this one calls
 primitives: [get_robot_state, move_forward, move_sideways, move_up, rotate_gripper, open_gripper]
 preconditions:                      # must be true BEFORE starting (check via camera)
   - Cube is on the table inside the workspace
@@ -14,24 +18,26 @@ postconditions:                     # must be true AFTER (check via camera); use
   - Cube is held in gripper and lifted above the table
 parameters:                         # what the harness fills in per use
   - cube_position: x, y in metres in the robot frame
-recovery:                           # skills/recovery/ entries for known failure modes
-  - recovery/regrasp-after-slip
 ---
 
 # <Skill title>
+
+Folder shape (paths below are relative to it):
+```
+SKILL.md  constraints.md  scripts/  runs/  images/
+```
 
 ## Steps
 1. Numbered, concrete, in terms of tools and parameters. Moves are relative, in cm.
 2. Check the returned pose and camera images after steps that can fail.
 
 ## Reference images
-Paths under `images/<skill-name>/`, loaded on demand — do not load unless unsure.
-Leave empty until frames can be saved.
-- `images/pick-cube/success-after-grasp.jpg` — what a good grasp looks like
-- `images/pick-cube/fail-cube-slipped.jpg` — what a failed grasp looks like
+Loaded on demand — do not load unless unsure.
+- `images/success-after-grasp.jpg` — what a good grasp looks like
+- `images/fail-cube-slipped.jpg` — what a failed grasp looks like
 
 ## Known failure modes
-- Symptom → likely cause → recovery skill.
+- Symptom → likely cause → what to do, or which skill to use.
 
 ## Notes
 Anything learned that doesn't fit above. Cite run IDs.
