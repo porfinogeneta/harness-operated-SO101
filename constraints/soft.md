@@ -21,14 +21,8 @@ Format and rules: `learn/understand-environment.md`. Human entries override harn
       source: 20261227-191652-pick-red-cube · date: 2026-12-27 · confidence: high
 - [observation] The jaws meet about 0.6 cm behind and 1.1 cm right of the reported ee point (gripper frame 0.0056, -0.0104, -0.004). Put the fixed jaw outside the cube face, not the ee point on the cube centre.
       source: 20261227-191652-pick-red-cube · date: 2026-12-27 · confidence: high
-- [guideline] Square the jaws to the cube faces with rotate_gripper before grasping. A grasp has succeeded when the jaws stop near 10 and the cube is still held on a second look; a reading near 0 with the cube off the table slides out.
-      source: 20261227-191652-pick-red-cube · date: 2026-12-27 · confidence: med
 - [observation] The harness saves each returned camera image to a file under its tool-results folder, so frames can be copied into runs/.
       source: 20261227-191652-pick-red-cube · date: 2026-12-27 · confidence: high
-- [guideline] Keep the jaw axis level (within ~10 deg) as well as square to the cube: compute it from the pose (first column of the rotation matrix, z component) before descending. Matching yaw by wrist roll alone tilted it 19 deg and two grasps closed empty.
-      source: 20261227-193635-pick-red-cube · date: 2026-12-27 · confidence: med
-- [guideline] With the gripper about 53 deg below horizontal, move 0.8 cm beyond locate_cube.py's grasp point along the gripper's horizontal pointing direction and use ee z 0.019. Without it the jaws held only the near edge and the cube slipped out after the lift.
-      source: 20261227-193635-pick-red-cube · date: 2026-12-27 · confidence: low
 - [observation] The gripper reading can stay near 13 with empty jaws: at the start of this run it read 13.2 while the cube, held at the end of the previous run, was on the table. Verify holding from the images.
       source: 20261227-193758-pick-red-cube · date: 2026-12-27 · confidence: med
 - [observation] The gripper points about 52 deg down, so level jaws are only possible roughly sideways to the arm; for some cube yaws, trade squareness against tilt (7.6 deg off the face with 9 deg tilt worked).

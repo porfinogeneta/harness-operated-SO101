@@ -7,7 +7,7 @@ Inputs:  --pose x y z wx wy wz   gripper pose (metres, rotation vector) when the
          side_left.jpg side_right.jpg wrist.jpg
 Outputs: cube x, y (m), yaw (deg, mod 90), fit error (px), jaw-axis angle, and the ee x, y
          to descend at (z about 0.019, jaws 70), then close to 0.
-Example: python3 scripts/learned/locate_cube.py --pose 0.1647 0.2195 0.0947 1.079 2.852 0.461 L.jpg R.jpg W.jpg
+Example: python3 skills/pick-cube/scripts/locate_cube.py --pose 0.1647 0.2195 0.0947 1.079 2.852 0.461 L.jpg R.jpg W.jpg
 
 Camera models were fitted on 2026-12-27 (run 20261227-191652-pick-red-cube); refit if cameras move.
 The grasp is only valid if the jaw axis is within a few degrees of a cube face normal
