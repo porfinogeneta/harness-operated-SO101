@@ -12,7 +12,7 @@ human_approved: false
 ## Steps
 1. Numbered, concrete, in terms of tools and parameters. Moves are relative, in cm.
 2. State branches explicitly: "If <condition>, ... Otherwise skip to step 3."
-3. Say when to read a file: "See `references/constraints.md` for <what>."
+3. Say when to read a file: "See `constraints/soft.md` for <what>."
 
 ## Proven by
 - `runs/<run-folder>/`: what was achieved and under which starting conditions.

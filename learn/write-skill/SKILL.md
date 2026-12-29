@@ -15,7 +15,7 @@ not a whole episode and not a single primitive. Follow every rule below. The rul
 | Success | update the skill | create a skill |
 | Failure | update the skill (error handling) | only log the run |
 
-Delete the run folder of a partial or aborted run and change no skill. One success is enough; success
+For a partial or aborted run, keep the run folder and change no skill. One success is enough; success
 means the criteria the human gave before the run. Never make a second skill for something an existing
 one covers. A skill is usable at once.
 
@@ -24,19 +24,19 @@ one covers. A skill is usable at once.
 <name>/
   SKILL.md      required: metadata and core instructions, under 500 lines
   scripts/      executable code designed as tiny CLIs
-  references/   supplementary context: schemas, cheatsheets, domain logic
+  constraints/  soft constraints and other supplementary context: schemas, cheatsheets, domain logic
   assets/       templates and static files used in output
   runs/         run recordings (run.md, steps.jsonl, frames/), so a human can verify the skill
 ```
 
 - `SKILL.md` is for navigation and high-level procedures.
 - Every skill in `skills/` has all four folders. `scripts/` and `assets/` may stay empty.
-  `references/constraints.md` holds the skill's soft constraints. A skill in `learn/` has only the
+  `constraints/soft.md` holds the skill's soft constraints. A skill in `learn/` has only the
   folders it needs.
-- Link reference files directly from `SKILL.md`. Keep files exactly one level deep
-  (`references/x.md`, not `references/a/b/x.md`); `runs/` is the exception.
+- Link constraint files directly from `SKILL.md`. Keep files exactly one level deep
+  (`constraints/x.md`, not `constraints/a/b/x.md`); `runs/` is the exception.
 - Never create `README.md`, `CHANGELOG.md`, `INSTALLATION_GUIDE.md` or other documentation files.
-- Never bundle library code. Reference existing tools or add tiny single-purpose scripts.
+- Never bundle library code. Point to existing tools or add tiny single-purpose scripts.
 
 ## Frontmatter
 `name` and `description` are all an agent sees before choosing a skill.
@@ -58,7 +58,7 @@ one covers. A skill is usable at once.
 - Write in the third-person imperative ("Extract the text"), never "I will" or "You should".
 - Use one term per concept, the most specific one native to the domain.
 - Show the shape of an output as a template in `assets/` and say to copy it, instead of describing it.
-- Say exactly when to read each file ("See `references/x.md` for ...").
+- Say exactly when to read each file ("See `constraints/x.md` for ...").
 - Use relative paths with forward slashes.
 - Delete any instruction the agent already follows reliably without it.
 - End with an "Error handling" section.
@@ -80,26 +80,26 @@ write "Run the skill in `../<name>/SKILL.md`"; do not copy its steps.
    taught under "Error handling" with its run ID. Delete what the run showed to be wrong.
 4. Move the run into `skills/<name>/runs/` and cite it as `runs/<run-folder>/`. A run that used or
    created several skills stays in `runs/`; cite it as `../../runs/<run-folder>/`.
-5. Write what the run showed about this task into `references/constraints.md`, in the entry format of
+5. Write what the run showed about this task into `constraints/soft.md`, in the entry format of
    `../understand-environment/SKILL.md`.
 6. Move scripts written for this skill from `scripts/learned/` into `scripts/`, and name each in the
    step that runs it. To write one, run the skill in `../write-script/SKILL.md`.
 7. Copy success and failure frames worth reusing into `assets/`.
 8. Run `python3 scripts/build_skill_index.py` and fix its warnings.
 9. Spawn a subagent to review the skill critically, for every new or changed skill. Give it the brief
-   in `references/reviewer.md` and the skill folder path, and none of the conversation, so it judges
+   in `constraints/reviewer.md` and the skill folder path, and none of the conversation, so it judges
    only what is written.
 10. Fix each finding, or tell the human why it is wrong. Answer each edge-case question in the skill,
-    under "Error handling". Move dense rules and large templates into `references/` or `assets/`.
+    under "Error handling". Move dense rules and large templates into `constraints/` or `assets/`.
 11. After fixes, run the script again and repeat step 9 once with a new subagent.
 12. Tell the human what changed and where the end result is, so they can verify it. After setting
     `human_approved: true`, the human reruns the script so the skill list shows it.
 13. Commit the skill and the run.
 
 ## Error handling
-- If the harness cannot spawn subagents, apply `references/reviewer.md` directly and tell the human
+- If the harness cannot spawn subagents, apply `constraints/reviewer.md` directly and tell the human
   that the review was not independent.
 - If findings remain after the second review, list them to the human.
 - If the script warns about a missing folder, create it with an empty `.gitkeep` so git keeps it.
 - If a step cannot be written without guessing, leave the guess out and say what is unknown in
-  `references/constraints.md`.
+  `constraints/soft.md`.

@@ -25,9 +25,9 @@ class BuildSkillIndexTest(unittest.TestCase):
         self.write(f"skills/{folder}/SKILL.md",
                    f"---\nname: {name or folder}\ndescription: {description}\n"
                    f"human_approved: {approved}\n---\n{body}")
-        for part in ("scripts", "references", "assets", "runs"):
+        for part in ("scripts", "constraints", "assets", "runs"):
             (self.root / "skills" / folder / part).mkdir(exist_ok=True)
-        self.write(f"skills/{folder}/references/constraints.md", "- entry\n")
+        self.write(f"skills/{folder}/constraints/soft.md", "- entry\n")
         self.write(f"skills/{folder}/runs/20260101-000000-x/run.md", "run\n")
 
     def learn(self, folder, description=GOOD):
@@ -147,8 +147,8 @@ class BuildSkillIndexTest(unittest.TestCase):
 
     def test_warns_about_missing_constraints(self):
         self.skill("pick")
-        (self.root / "skills/pick/references/constraints.md").unlink()
-        self.assertIn("references/constraints.md", build(self.root)[1][0])
+        (self.root / "skills/pick/constraints/soft.md").unlink()
+        self.assertIn("constraints/soft.md", build(self.root)[1][0])
 
     def test_warns_about_missing_run(self):
         self.skill("pick")

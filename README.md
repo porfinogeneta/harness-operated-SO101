@@ -9,7 +9,7 @@ The scaffold is plain files (markdown, scripts, logs) plus an MCP server for rob
 1. The harness reads `AGENTS.md`: the rules and the frontmatter of every skill, `learn/` ones first.
 2. It opens the skills that fit. If none fits, it improvises from the robot primitives.
 3. Before moving, it asks the human for success criteria.
-4. Every episode is logged, failures included; partial and aborted runs are discarded.
+4. Every run is logged and kept, whatever its outcome.
 5. One success creates a skill. Later runs update and fix it.
 6. A human verifies the recorded end result and marks the skill `human_approved`.
 
@@ -22,7 +22,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 | Path | Purpose | Written by |
 |---|---|---|
 | `AGENTS.md` | Rules and the generated skill lists | human text, generated lists |
-| `skills/<name>/` | One skill: `SKILL.md`, `scripts/`, `references/`, `assets/`, `runs/` | harness; human approves |
+| `skills/<name>/` | One skill: `SKILL.md`, `scripts/`, `constraints/`, `assets/`, `runs/` | harness; human approves |
 | `skills/_template/` | Skill file format | human |
 | `learn/<name>/` | Skills for *how to learn*; `write-skill` is the one for writing skills | human |
 | `constraints/hard.md` | Safety limits, enforced in MCP server code. Read-only for the harness | human |
@@ -35,7 +35,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 ### Skills
 - A skill is a reusable sub-task and may run other skills. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are written out in `learn/write-skill/SKILL.md`, with this repository's own.
-- Every skill in `skills/` has `scripts/` (may be empty), `references/`, `assets/` and `runs/`. `references/constraints.md` holds its soft constraints.
+- Every skill in `skills/` has `scripts/` (may be empty), `constraints/`, `assets/` and `runs/`. `constraints/soft.md` holds its soft constraints.
 - Frontmatter is `name`, `description` and `human_approved`. There are no statuses or success counts.
 - Both skill lists are generated into `AGENTS.md`, so the agent sees every skill without looking for it. Only frontmatter is copied; rerun the script after changing one. `python3 scripts/build_skill_index.py` also warns about format breaks and blocks nothing.
 - `human_approved` is `false` on creation and after every change. Only a human sets `true`.
@@ -52,7 +52,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 ### Constraints
 - **Hard constraints** belong in the MCP server code. `constraints/hard.md` documents which are enforced. If the server rejects or clips a command and that blocks the task, the harness stops and tells the human.
-- **Soft constraints** are what the harness learns: general ones in `constraints/soft.md`, skill-specific ones in the skill's `references/`.
+- **Soft constraints** are what the harness learns: general ones in `constraints/soft.md`, skill-specific ones in the skill's `constraints/soft.md`.
 
 ### Scripts
 - Human-written scripts in `scripts/` are read-only for the harness.

@@ -1,0 +1,1 @@
+{"tool": "<name>", "args": {"<arg>": 0}, "status": "<ok | completed_with_warnings | rejected>", "warnings": [], "pose_before": {"ee.x": 0, "ee.y": 0, "ee.z": 0, "ee.wx": 0, "ee.wy": 0, "ee.wz": 0, "ee.gripper_pos": 0}, "pose_after": {"ee.x": 0, "ee.y": 0, "ee.z": 0, "ee.wx": 0, "ee.wy": 0, "ee.wz": 0, "ee.gripper_pos": 0}, "note": "<expected result and what the cameras showed>"}

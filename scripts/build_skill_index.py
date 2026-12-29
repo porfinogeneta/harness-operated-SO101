@@ -14,7 +14,7 @@ BEGIN = "<!-- BEGIN GENERATED SKILL MAP -->"
 END = "<!-- END GENERATED SKILL MAP -->"
 LEARN_BEGIN = "<!-- BEGIN GENERATED LEARN MAP -->"
 LEARN_END = "<!-- END GENERATED LEARN MAP -->"
-FOLDERS = ("scripts", "references", "assets", "runs")
+FOLDERS = ("scripts", "constraints", "assets", "runs")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 PERSON = re.compile(r"\b(i(?![./]\w)|me|my|we|our|you|your)\b", re.I)
 
@@ -72,8 +72,8 @@ def check_task_skill(folder, data, text):
     if data.get("human_approved") not in ("true", "false"):
         broken.append("human_approved must be true or false")
     broken += [f"missing folder {part}/" for part in FOLDERS if not (folder / part).is_dir()]
-    if (folder / "references").is_dir() and not (folder / "references" / "constraints.md").is_file():
-        broken.append("missing references/constraints.md")
+    if (folder / "constraints").is_dir() and not (folder / "constraints" / "soft.md").is_file():
+        broken.append("missing constraints/soft.md")
     # a run shared by several skills stays in the top-level runs/ and is cited from there
     if (folder / "runs").is_dir() and not any(folder.glob("runs/*/run.md")) and "../../runs/" not in text:
         broken.append("no run recorded in runs/ and none cited from ../../runs/")
