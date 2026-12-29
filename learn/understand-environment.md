@@ -4,7 +4,7 @@ Soft constraints are guidelines and observations. **You decide where each one go
 
 **When:** at the start of a session in a new setup, and whenever a run reveals something about the environment.
 
-1. Call `move_position("HOME")` (not while holding something: it sets the jaws) and look at the three returned images. Describe: workspace extent, where the objects/targets are, surface, lighting, reflective or occluded areas, what each camera sees best.
+1. Call `get_robot_state` and look at the three returned images. Move only during a task whose success criteria are set, or after the human agrees; `move_position("HOME")` also sets the jaws, so not while holding something. Describe: workspace extent, where the objects/targets are, surface, lighting, reflective or occluded areas, what each camera sees best.
 2. Probe carefully (small moves, human watching) only to learn something specific, e.g. the reachable x/y range.
 3. Write each observation as one entry:
 

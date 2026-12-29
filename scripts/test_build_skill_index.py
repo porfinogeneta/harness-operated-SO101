@@ -73,6 +73,21 @@ class BuildSkillIndexTest(unittest.TestCase):
         self.assertNotIn("broken", text)
         self.assertIn("skills/broken/SKILL.md", warnings[0])
 
+    def test_skips_file_that_cannot_be_read(self):
+        (self.root / "skills/odd/SKILL.md").mkdir(parents=True)
+        self.skill("pick")
+        text, warnings = build(self.root)
+        self.assertIn("**pick**", text)
+        self.assertIn("skills/odd/SKILL.md", warnings[0])
+
+    def test_no_false_warnings(self):
+        for description in ("Picks up a cube, i.e. a block. Use when asked. Don't use for socks.",
+                            "Checks I/O. Use when asked. Don't use for socks.",
+                            "Picks up a cube. Use when asked. Don\u2019t use for socks."):
+            with self.subTest(description):
+                self.skill("pick", description=description)
+                self.assertEqual(build(self.root)[1], [])
+
     def test_block_description_warns(self):
         self.skill("pick", description=">\n  Picks up a cube.")
         text, warnings = build(self.root)

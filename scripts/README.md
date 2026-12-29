@@ -21,7 +21,7 @@ claude mcp add --transport http so101-sim http://127.0.0.1:8765/mcp     # Claude
 
 Live view for humans only: http://127.0.0.1:8765/view (the harness must not rely on it).
 
-The scene and how it resets are recorded in `constraints/soft.md`.
+Look at the cameras to see the scene. Lasting observations are recorded in `constraints/soft.md`.
 
 The server runs the code as it was when started. **Restart it after changing the server or simulator code.** (Checked against the code of 2026-12-28.)
 

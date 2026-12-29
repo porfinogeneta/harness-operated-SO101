@@ -42,10 +42,16 @@ skills/<name>/
 
 ## Procedure
 1. Read the run's `run.md` and `steps.jsonl`.
-2. Write or edit `skills/<name>/SKILL.md`. Cite the run under "Proven by". Delete what the run showed
-   to be wrong; git keeps the history.
-3. Move the run into `skills/<name>/runs/`. A run that used several skills stays in `runs/`.
+2. Write or edit `skills/<name>/SKILL.md`. Cite a successful run under "Proven by"; put what a failed
+   run taught under "Error handling" with its run ID. Delete what the run showed to be wrong; the
+   commit in step 8 keeps the history.
+3. Move the run into `skills/<name>/runs/` and cite it as `runs/<run-folder>/`. A run that used or
+   created several skills stays in `runs/`; cite it as `../../runs/<run-folder>/`.
+   Move scripts written for this skill from `scripts/learned/` into its `scripts/`, and name each in
+   the step that runs it.
 4. Copy success and failure frames worth reusing into `assets/`.
 5. Put observations that only matter to this skill in `references/`.
 6. Run `python3 scripts/build_skill_index.py` and fix its warnings.
-7. Tell the human what changed and where the end result is, so they can verify it.
+7. Tell the human what changed and where the end result is, so they can verify it. After setting
+   `human_approved: true`, the human reruns the script so the skill list shows it.
+8. Commit the skill and the run.

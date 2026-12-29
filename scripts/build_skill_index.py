@@ -12,7 +12,7 @@ from pathlib import Path
 BEGIN = "<!-- BEGIN GENERATED SKILL MAP -->"
 END = "<!-- END GENERATED SKILL MAP -->"
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-PERSON = re.compile(r"\b(i|me|my|we|our|you|your)\b", re.I)
+PERSON = re.compile(r"\b(i(?![./]\w)|me|my|we|our|you|your)\b", re.I)
 
 
 def parse_frontmatter(text):
@@ -53,7 +53,7 @@ def check(folder, data, text):
         broken.append("description is over 1,024 characters")
     if "use when" not in description.lower():
         broken.append('description has no "Use when ..."')
-    if not re.search(r"(don't|do not) use", description, re.I):
+    if not re.search(r"(don['\u2019]t|do not) use", description, re.I):
         broken.append('description has no "Don\'t use for ..."')
     if PERSON.search(description):
         broken.append("description must be in the third person")
@@ -86,7 +86,7 @@ def build(root):
         rel = path.relative_to(root).as_posix()
         try:
             data, broken = read_skill(path)
-        except ValueError as error:
+        except (ValueError, OSError) as error:
             warnings.append(f"{rel}: left out of the map: {error}")
             continue
         warnings += [f"{rel}: {rule}" for rule in broken]
