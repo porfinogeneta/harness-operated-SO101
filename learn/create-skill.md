@@ -9,11 +9,17 @@ not a whole episode and not a single primitive.
 | Success | update the skill | create a skill |
 | Failure | update the skill (error handling) | only log the run |
 
+Partial and aborted runs are discarded: delete the run folder and change no skill.
+
 One success is enough; success means the criteria the human gave before the run. Never make a second
 skill for something an existing one covers. A skill is usable at once.
 
 `human_approved` says whether a human has verified the end result. Write only `false`, and reset it to
 `false` on every change to the skill. Only the human sets `true`.
+
+## Using other skills
+A skill may run one or several other skills. Name each in the step that needs it, as
+"Run the skill in `../<name>/SKILL.md`", and do not copy its steps.
 
 ## Format
 Follow [skills-best-practices](https://github.com/mgechev/skills-best-practices). Start from
@@ -38,7 +44,7 @@ skills/<name>/
     component styles or UI logic. Don't use it for Vue, Svelte, or vanilla CSS projects."
 - Body: numbered steps in the third-person imperative, explicit branches, one term per concept, then
   "Error handling". Link a file at the step that needs it ("See `references/x.md` for ...").
-- Paths are relative, with forward slashes, one level deep (`runs/` is the exception).
+- Paths are relative, with forward slashes, one level deep (`runs/` and other skills are the exceptions).
 
 ## Procedure
 1. Read the run's `run.md` and `steps.jsonl`.

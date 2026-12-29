@@ -35,7 +35,7 @@ No skills yet.
 ## Rules
 
 1. **Primitives come from the MCP server's tool list.**
-2. **Use skills first.** They are knowledge: use a fitting one whether or not a human has approved it, and fix it when it is wrong.
+2. **Use skills first.** They are knowledge: use a fitting one whether or not a human has approved it, and fix it when it is wrong. A task or a skill may use several skills.
 3. **Ask for success criteria before moving**, then log the episode, failures included (`learn/run-and-log.md`).
 4. **Look before and after every action.** Call `get_robot_state` before the first move; every tool reply then includes the pose and all camera images. Check them; do not act on a stale view.
 5. **Never edit** `constraints/hard.md` or human-written files in `scripts/`. If a hard limit blocks you, stop and tell the human.

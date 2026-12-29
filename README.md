@@ -9,7 +9,7 @@ The scaffold is plain files (markdown, scripts, logs) plus an MCP server for rob
 1. The harness reads `AGENTS.md`: the rules and the list of all skills.
 2. It opens the skills that fit. If none fits, it improvises from the robot primitives.
 3. Before moving, it asks the human for success criteria.
-4. Every episode is logged, failures included.
+4. Every episode is logged, failures included; partial and aborted runs are discarded.
 5. One success creates a skill. Later runs update and fix it.
 6. A human verifies the recorded end result and marks the skill `human_approved`.
 
@@ -34,7 +34,7 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 ## Design decisions
 
 ### Skills
-- A skill is a reusable sub-task. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are in `learn/create-skill.md`.
+- A skill is a reusable sub-task and may run other skills. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are in `learn/create-skill.md`.
 - Frontmatter is `name`, `description` and `human_approved`. There are no statuses or success counts.
 - The skill list is generated into `AGENTS.md`, so the agent sees every skill without looking for it. `python3 scripts/build_skill_index.py` also warns about format breaks and blocks nothing.
 - `human_approved` is `false` on creation and after every change. Only a human sets `true`.

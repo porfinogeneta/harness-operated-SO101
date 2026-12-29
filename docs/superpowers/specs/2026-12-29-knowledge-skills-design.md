@@ -22,6 +22,9 @@ their names and descriptions don't help, and the statuses and thresholds mean no
 4. A skill covers it: update that skill, on success or failure. No duplicates.
 5. Any change to a skill resets `human_approved` to `false`. Only the human sets `true`.
 6. Failure with no skill: the run is only logged.
+7. Partial and aborted runs are discarded.
+8. A matching skill whose criteria differ from the human's: ask the human how to proceed.
+9. A skill may run several other skills.
 
 Removed: `status`, `success_rate`, `last_verified`, `verified_by`, N=3, `skills/_proposed/`,
 `learn/reverify-skill.md`, `learn/propose-skill.md`.

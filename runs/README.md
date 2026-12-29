@@ -18,7 +18,7 @@ task: pick up the red cube
 success_criteria:                 # from the human, before the first move
   - cube is held clear of the table
 skills_used: []                   # skill names; empty when improvised
-outcome: success                  # success | partial | failure | aborted
+outcome: success                  # success | failure; partial and aborted runs are deleted
 end_result:                       # final frames, for the human to verify
   - frames/final-side_left.jpg
   - frames/final-side_right.jpg
