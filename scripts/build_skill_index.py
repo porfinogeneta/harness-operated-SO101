@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Rebuild the skill map in skills/index/SKILL.md from each skill's frontmatter.
+"""Rebuild the skill map in AGENTS.md from each skill's frontmatter, and warn about format breaks.
 
-Run after adding, moving or editing a skill:  python3 scripts/build_skill_index.py
-Only the text between the two markers is replaced. Standard library only.
+Run after adding or editing a skill:  python3 scripts/build_skill_index.py
+Only the text between the two markers is replaced. Warnings block nothing; the rules are in
+learn/create-skill.md. Standard library only.
 """
 import re
 import sys
@@ -10,7 +11,8 @@ from pathlib import Path
 
 BEGIN = "<!-- BEGIN GENERATED SKILL MAP -->"
 END = "<!-- END GENERATED SKILL MAP -->"
-COLUMNS = ("name", "status", "description", "success_rate", "last_verified", "path")
+NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+PERSON = re.compile(r"\b(i|me|my|we|our|you|your)\b", re.I)
 
 
 def parse_frontmatter(text):
@@ -34,73 +36,81 @@ def parse_frontmatter(text):
         elif field:
             key = field.group(1)
             data[key] = field.group(2)
+            if key == "description" and data[key][:1] in (">", "|"):
+                raise ValueError("write the description on one line")
         else:
             raise ValueError(f"cannot read frontmatter line: {raw!r}")
     return data
 
 
-def read_skill(root, path):
-    rel = path.relative_to(root).as_posix()
-    try:
-        data = parse_frontmatter(path.read_text(encoding="utf-8"))
-        for field in ("name", "description", "status"):
-            if not data.get(field):
-                raise ValueError(f"missing {field}")
-    except ValueError as error:
-        raise ValueError(f"{rel}: {error}") from None
-    folder = path.parent.relative_to(root).as_posix()
-    if path.parent.parent.name == "_proposed":
-        data["status"] = "proposed"
-    items = data.get("provides") or []
-    if items == "[]":
-        items = []
-    if not isinstance(items, list):
-        raise ValueError(f'{rel}: provides must be a list of "- item" lines')
-    provides = []
-    for item in items:
-        target, dash, about = item.partition(" — ")
-        if dash:
-            if not (path.parent / target).exists():
-                raise ValueError(f"{rel}: provides a missing path: {target}")
-            item = f"`{folder}/{target}` — {about}"
-        elif item.startswith("scripts/"):
-            raise ValueError(f'{rel}: write a script as "scripts/<name> — what it gives", got: {item}')
-        provides.append(item)
-    data["provides"] = provides
-    data["path"] = f"`{folder}/`"
-    return data
+def check(folder, data, text):
+    """Return the format rules this skill breaks."""
+    name, description = data["name"], data["description"]
+    broken = []
+    if name != folder or len(name) > 64 or not NAME.fullmatch(name):
+        broken.append("name must equal the folder: 1-64 lowercase letters, numbers and single hyphens")
+    if len(description) > 1024:
+        broken.append("description is over 1,024 characters")
+    if "use when" not in description.lower():
+        broken.append('description has no "Use when ..."')
+    if not re.search(r"(don't|do not) use", description, re.I):
+        broken.append('description has no "Don\'t use for ..."')
+    if PERSON.search(description):
+        broken.append("description must be in the third person")
+    if len(text.splitlines()) >= 500:
+        broken.append("SKILL.md must be under 500 lines")
+    if data.get("human_approved") not in ("true", "false"):
+        broken.append("human_approved must be true or false")
+    return broken
 
 
-def cell(value):
-    return str(value or "-").replace("|", "\\|")
+def read_skill(path):
+    text = path.read_text(encoding="utf-8")
+    data = parse_frontmatter(text)
+    for field in ("name", "description"):
+        value = data.get(field)
+        if isinstance(value, str) and len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            data[field] = value[1:-1]
+        if not data.get(field) or not isinstance(data[field], str):
+            raise ValueError(f"missing {field}")
+    return data, check(path.parent.name, data, text)
 
 
 def build(root):
-    """Return the new text of the index skill."""
+    """Return the new text of AGENTS.md and the warnings."""
     root = Path(root)
-    paths = [*root.glob("skills/*/SKILL.md"), *root.glob("skills/_proposed/*/SKILL.md")]
-    skills = sorted((read_skill(root, p) for p in paths if p.parent.name not in ("index", "_template")),
-                    key=lambda s: s["name"])
-    lines = ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
-    lines += ["| " + " | ".join(cell(s.get(c)) for c in COLUMNS) + " |" for s in skills]
-    for skill in skills:
-        if skill["provides"]:
-            lines += ["", f"**{skill['name']}** provides:", *(f"- {item}" for item in skill["provides"])]
-    text = (root / "skills/index/SKILL.md").read_text(encoding="utf-8")
+    skills, warnings = [], []
+    for path in root.glob("skills/*/SKILL.md"):
+        if path.parent.name == "_template":
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            data, broken = read_skill(path)
+        except ValueError as error:
+            warnings.append(f"{rel}: left out of the map: {error}")
+            continue
+        warnings += [f"{rel}: {rule}" for rule in broken]
+        skills.append((data, path.parent.name))
+    lines = [f"- **{data['name']}** (human approved: {'yes' if data.get('human_approved') == 'true' else 'no'}) "
+             f"— {data['description']} `skills/{folder}/`"
+             for data, folder in sorted(skills, key=lambda s: s[1])]
+    text = (root / "AGENTS.md").read_text(encoding="utf-8")
     head, begin, rest = text.partition(BEGIN)
     _, end, tail = rest.partition(END)
     if not begin or not end:
-        raise ValueError("skills/index/SKILL.md: missing BEGIN or END marker")
-    return "\n".join([head + BEGIN, *lines, END + tail])
+        raise ValueError("AGENTS.md: missing BEGIN or END marker")
+    return "\n".join([head + BEGIN, *(lines or ["No skills yet."]), END + tail]), sorted(warnings)
 
 
 def main():
     root = Path(__file__).resolve().parent.parent
     try:
-        text = build(root)
+        text, warnings = build(root)
     except (ValueError, OSError) as error:
         sys.exit(str(error))
-    (root / "skills/index/SKILL.md").write_text(text, encoding="utf-8")
+    (root / "AGENTS.md").write_text(text, encoding="utf-8")
+    for warning in warnings:
+        print(f"warning: {warning}", file=sys.stderr)
 
 
 if __name__ == "__main__":
