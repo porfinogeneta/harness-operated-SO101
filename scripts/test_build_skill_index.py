@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_skill_index import BEGIN, END, build
+from build_skill_index import BEGIN, END, LEARN_BEGIN, LEARN_END, build
 
-AGENTS = f"# Rules\nhand written\n\n{BEGIN}\nstale\n{END}\nafter\n"
+AGENTS = f"# Rules\nhand written\n\n{LEARN_BEGIN}\nstale\n{LEARN_END}\n\n{BEGIN}\nstale\n{END}\nafter\n"
 GOOD = "Picks up a cube. Use when a cube must be lifted. Don't use for socks."
 
 
@@ -25,6 +25,14 @@ class BuildSkillIndexTest(unittest.TestCase):
         self.write(f"skills/{folder}/SKILL.md",
                    f"---\nname: {name or folder}\ndescription: {description}\n"
                    f"human_approved: {approved}\n---\n{body}")
+        for part in ("scripts", "references", "assets", "runs"):
+            (self.root / "skills" / folder / part).mkdir(exist_ok=True)
+        self.write(f"skills/{folder}/references/constraints.md", "- entry\n")
+        self.write(f"skills/{folder}/runs/20260101-000000-x/run.md", "run\n")
+
+    def learn(self, folder, description=GOOD):
+        self.write(f"learn/{folder}/SKILL.md",
+                   f"---\nname: {folder}\ndescription: {description}\n---\nSECRET BODY\n")
 
     def test_lists_skill_with_approval(self):
         self.skill("pick", approved="true")
@@ -108,7 +116,7 @@ class BuildSkillIndexTest(unittest.TestCase):
 
     def test_keeps_hand_written_text(self):
         text = build(self.root)[0]
-        self.assertTrue(text.startswith(f"# Rules\nhand written\n\n{BEGIN}\n"))
+        self.assertTrue(text.startswith(f"# Rules\nhand written\n\n{LEARN_BEGIN}\n"))
         self.assertTrue(text.endswith(f"{END}\nafter\n"))
         self.assertNotIn("stale", text)
 
@@ -116,6 +124,42 @@ class BuildSkillIndexTest(unittest.TestCase):
         self.agents.write_text("no markers\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "marker"):
             build(self.root)
+
+    def test_lists_learn_frontmatter_without_body(self):
+        self.learn("write-skill")
+        text, warnings = build(self.root)
+        self.assertIn(f"- **write-skill** — {GOOD} `learn/write-skill/SKILL.md`", text)
+        self.assertNotIn("SECRET BODY", text)
+        self.assertEqual(warnings, [])
+
+    def test_warns_about_learn_format(self):
+        self.learn("write-skill", description="Writes skills.")
+        warnings = build(self.root)[1]
+        self.assertEqual(len(warnings), 2, warnings)
+        self.assertIn("learn/write-skill/SKILL.md", warnings[0])
+
+    def test_warns_about_missing_folder(self):
+        for part in ("scripts", "assets"):
+            with self.subTest(part):
+                self.skill("pick")
+                (self.root / "skills/pick" / part).rmdir()
+                self.assertEqual(build(self.root)[1], [f"skills/pick/SKILL.md: missing folder {part}/"])
+
+    def test_warns_about_missing_constraints(self):
+        self.skill("pick")
+        (self.root / "skills/pick/references/constraints.md").unlink()
+        self.assertIn("references/constraints.md", build(self.root)[1][0])
+
+    def test_warns_about_missing_run(self):
+        self.skill("pick")
+        (self.root / "skills/pick/runs/20260101-000000-x/run.md").unlink()
+        self.assertIn("no run", build(self.root)[1][0])
+
+    def test_accepts_cited_shared_run(self):
+        self.write("runs/20260101-000000-y/run.md", "run\n")
+        self.skill("pick", body="- `../../runs/20260101-000000-y/`: worked\n")
+        (self.root / "skills/pick/runs/20260101-000000-x/run.md").unlink()
+        self.assertEqual(build(self.root)[1], [])
 
 
 if __name__ == "__main__":

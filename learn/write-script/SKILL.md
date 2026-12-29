@@ -1,4 +1,9 @@
-# learn/write-script — when and how to write a helper script
+---
+name: write-script
+description: Writes and tests a small helper script for perception or computation. Use when the same multi-step computation is needed repeatedly. Don't use for sending motion commands or for one-off arithmetic.
+---
+
+# write-script — when and how to write a helper script
 
 Write a script **only if** the same multi-step computation or data handling is needed repeatedly and cannot be done with primitives plus reasoning (e.g. computing the relative moves to a target position, summarising poses across logged runs).
 

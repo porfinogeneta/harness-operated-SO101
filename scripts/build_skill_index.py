@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild the skill map in AGENTS.md from each skill's frontmatter, and warn about format breaks.
+"""Rebuild the two skill lists in AGENTS.md (learn/ and skills/) from each skill's frontmatter,
+and warn about format breaks.
 
-Run after adding or editing a skill:  python3 scripts/build_skill_index.py
-Only the text between the two markers is replaced. Warnings block nothing; the rules are in
-learn/create-skill.md. Standard library only.
+Run after adding or editing a skill in either folder:  python3 scripts/build_skill_index.py
+Only the text between the markers is replaced. Only frontmatter is copied, never a skill's body.
+Warnings block nothing; the rules are in learn/write-skill/SKILL.md. Standard library only.
 """
 import re
 import sys
@@ -11,6 +12,9 @@ from pathlib import Path
 
 BEGIN = "<!-- BEGIN GENERATED SKILL MAP -->"
 END = "<!-- END GENERATED SKILL MAP -->"
+LEARN_BEGIN = "<!-- BEGIN GENERATED LEARN MAP -->"
+LEARN_END = "<!-- END GENERATED LEARN MAP -->"
+FOLDERS = ("scripts", "references", "assets", "runs")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 PERSON = re.compile(r"\b(i(?![./]\w)|me|my|we|our|you|your)\b", re.I)
 
@@ -44,7 +48,7 @@ def parse_frontmatter(text):
 
 
 def check(folder, data, text):
-    """Return the format rules this skill breaks."""
+    """Return the format rules that every skill, in learn/ or skills/, has to follow."""
     name, description = data["name"], data["description"]
     broken = []
     if name != folder or len(name) > 64 or not NAME.fullmatch(name):
@@ -59,12 +63,25 @@ def check(folder, data, text):
         broken.append("description must be in the third person")
     if len(text.splitlines()) >= 500:
         broken.append("SKILL.md must be under 500 lines")
+    return broken
+
+
+def check_task_skill(folder, data, text):
+    """Return the extra rules a skill in skills/ breaks. folder is its path."""
+    broken = []
     if data.get("human_approved") not in ("true", "false"):
         broken.append("human_approved must be true or false")
+    broken += [f"missing folder {part}/" for part in FOLDERS if not (folder / part).is_dir()]
+    if (folder / "references").is_dir() and not (folder / "references" / "constraints.md").is_file():
+        broken.append("missing references/constraints.md")
+    # a run shared by several skills stays in the top-level runs/ and is cited from there
+    if (folder / "runs").is_dir() and not any(folder.glob("runs/*/run.md")) and "../../runs/" not in text:
+        broken.append("no run recorded in runs/ and none cited from ../../runs/")
     return broken
 
 
 def read_skill(path):
+    """Return the frontmatter, the whole text and the broken rules of one SKILL.md."""
     text = path.read_text(encoding="utf-8")
     data = parse_frontmatter(text)
     for field in ("name", "description"):
@@ -73,33 +90,48 @@ def read_skill(path):
             data[field] = value[1:-1]
         if not data.get(field) or not isinstance(data[field], str):
             raise ValueError(f"missing {field}")
-    return data, check(path.parent.name, data, text)
+    return data, text, check(path.parent.name, data, text)
+
+
+def collect(root, top, warnings):
+    """Return (folder name, frontmatter) for each readable skill under top/, adding to warnings."""
+    skills = []
+    for path in root.glob(f"{top}/*/SKILL.md"):
+        if path.parent.name == "_template":
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            data, text, broken = read_skill(path)
+        except (ValueError, OSError) as error:
+            warnings.append(f"{rel}: left out of the map: {error}")
+            continue
+        if top == "skills":
+            broken += check_task_skill(path.parent, data, text)
+        warnings += [f"{rel}: {rule}" for rule in broken]
+        skills.append((path.parent.name, data))
+    return sorted(skills, key=lambda s: s[0])
+
+
+def replace_block(text, begin, end, lines):
+    head, found_begin, rest = text.partition(begin)
+    _, found_end, tail = rest.partition(end)
+    if not found_begin or not found_end:
+        raise ValueError(f"AGENTS.md: missing marker {begin} or {end}")
+    return "\n".join([head + begin, *(lines or ["No skills yet."]), end + tail])
 
 
 def build(root):
     """Return the new text of AGENTS.md and the warnings."""
     root = Path(root)
-    skills, warnings = [], []
-    for path in root.glob("skills/*/SKILL.md"):
-        if path.parent.name == "_template":
-            continue
-        rel = path.relative_to(root).as_posix()
-        try:
-            data, broken = read_skill(path)
-        except (ValueError, OSError) as error:
-            warnings.append(f"{rel}: left out of the map: {error}")
-            continue
-        warnings += [f"{rel}: {rule}" for rule in broken]
-        skills.append((data, path.parent.name))
-    lines = [f"- **{data['name']}** (human approved: {'yes' if data.get('human_approved') == 'true' else 'no'}) "
-             f"— {data['description']} `skills/{folder}/`"
-             for data, folder in sorted(skills, key=lambda s: s[1])]
+    warnings = []
+    learn = [f"- **{data['name']}** — {data['description']} `learn/{folder}/SKILL.md`"
+             for folder, data in collect(root, "learn", warnings)]
+    skills = [f"- **{data['name']}** (human approved: {'yes' if data.get('human_approved') == 'true' else 'no'}) "
+              f"— {data['description']} `skills/{folder}/`"
+              for folder, data in collect(root, "skills", warnings)]
     text = (root / "AGENTS.md").read_text(encoding="utf-8")
-    head, begin, rest = text.partition(BEGIN)
-    _, end, tail = rest.partition(END)
-    if not begin or not end:
-        raise ValueError("AGENTS.md: missing BEGIN or END marker")
-    return "\n".join([head + BEGIN, *(lines or ["No skills yet."]), END + tail]), sorted(warnings)
+    text = replace_block(text, LEARN_BEGIN, LEARN_END, learn)
+    return replace_block(text, BEGIN, END, skills), sorted(warnings)
 
 
 def main():

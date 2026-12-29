@@ -1,8 +1,10 @@
 # scripts/
 
-Human-written control and perception tooling. **Read-only for the harness.** Harness-written helpers go in `learned/` or in a skill's `scripts/` (see `learn/write-script.md`).
+Human-written control and perception tooling. **Read-only for the harness.** Harness-written helpers go in `learned/` or in a skill's `scripts/` (see `learn/write-script/SKILL.md`).
 
-`build_skill_index.py` rebuilds the skill list in `AGENTS.md` from skill frontmatter and warns about format breaks; its tests are `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. It was added at the human's request.
+`build_skill_index.py` rebuilds the learn and task skill lists in `AGENTS.md` from skill frontmatter and warns about format breaks; its tests are `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. It was added at the human's request.
+
+`pre-commit` is the Git hook that runs it on every commit; the install command is at the top of the file.
 
 This file describes the robot MCP server (setup, coordinates, replies, cameras). If it disagrees with the server's live tool list, the live list wins.
 

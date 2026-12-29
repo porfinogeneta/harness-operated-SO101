@@ -1,4 +1,9 @@
-# learn/understand-environment — building soft constraints
+---
+name: understand-environment
+description: Records environment observations as soft constraints with provenance. Use when a session starts in a new setup or a run reveals something about the arm, cameras, table or lighting. Don't use for hard safety limits.
+---
+
+# understand-environment — building soft constraints
 
 Soft constraints are guidelines and observations. **You decide where each one goes:** if it could matter to more than one skill (arm, cameras, table, lighting), `constraints/soft.md`; if it only matters to one, that skill's `references/`. Unsure: general. Hard safety limits live in code and `constraints/hard.md`; never edit those.
 

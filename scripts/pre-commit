@@ -1,0 +1,18 @@
+#!/bin/sh
+# Git pre-commit hook: rebuild the skill lists in AGENTS.md and add them to the commit.
+# Install once per clone:  ln -s ../../scripts/pre-commit .git/hooks/pre-commit
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# AGENTS.md is only staged here if it had no unstaged edits, so none get committed by accident
+clean=no
+git diff --quiet -- AGENTS.md && clean=yes
+
+python3 -B scripts/build_skill_index.py || exit 1
+
+git diff --quiet -- AGENTS.md && exit 0
+if [ "$clean" = yes ]; then
+    git add AGENTS.md
+else
+    echo "pre-commit: AGENTS.md has unstaged changes. Review it, run 'git add AGENTS.md', commit again." >&2
+    exit 1
+fi

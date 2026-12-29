@@ -6,7 +6,7 @@ The scaffold is plain files (markdown, scripts, logs) plus an MCP server for rob
 
 ## Idea
 
-1. The harness reads `AGENTS.md`: the rules and the list of all skills.
+1. The harness reads `AGENTS.md`: the rules and the frontmatter of every skill, `learn/` ones first.
 2. It opens the skills that fit. If none fits, it improvises from the robot primitives.
 3. Before moving, it asks the human for success criteria.
 4. Every episode is logged, failures included; partial and aborted runs are discarded.
@@ -21,10 +21,10 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 | Path | Purpose | Written by |
 |---|---|---|
-| `AGENTS.md` | Rules and the generated skill list | human text, generated list |
+| `AGENTS.md` | Rules and the generated skill lists | human text, generated lists |
 | `skills/<name>/` | One skill: `SKILL.md`, `scripts/`, `references/`, `assets/`, `runs/` | harness; human approves |
 | `skills/_template/` | Skill file format | human |
-| `learn/` | Procedures for *how to learn* | human |
+| `learn/<name>/` | Skills for *how to learn*; `write-skill` is the one for writing skills | human |
 | `constraints/hard.md` | Safety limits, enforced in MCP server code. Read-only for the harness | human |
 | `constraints/soft.md` | General guidelines and observations, with provenance | both |
 | `scripts/` | Human-written tooling. Read-only for the harness | human |
@@ -34,9 +34,10 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 ## Design decisions
 
 ### Skills
-- A skill is a reusable sub-task and may run other skills. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are in `learn/create-skill.md`.
+- A skill is a reusable sub-task and may run other skills. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are written out in `learn/write-skill/SKILL.md`, with this repository's own.
+- Every skill in `skills/` has `scripts/` (may be empty), `references/`, `assets/` and `runs/`. `references/constraints.md` holds its soft constraints.
 - Frontmatter is `name`, `description` and `human_approved`. There are no statuses or success counts.
-- The skill list is generated into `AGENTS.md`, so the agent sees every skill without looking for it. `python3 scripts/build_skill_index.py` also warns about format breaks and blocks nothing.
+- Both skill lists are generated into `AGENTS.md`, so the agent sees every skill without looking for it. Only frontmatter is copied; rerun the script after changing one. `python3 scripts/build_skill_index.py` also warns about format breaks and blocks nothing.
 - `human_approved` is `false` on creation and after every change. Only a human sets `true`.
 
 ### Runs and success
@@ -75,6 +76,8 @@ move_position("HOME")       # start pose; also sets the jaws
 - Media under `runs/` and `skills/` (`jpg`, `jpeg`, `png`, `webp`, `mp4`) is stored with Git LFS, configured in `.gitattributes`.
 - Text files (`run.md`, `steps.jsonl`, `SKILL.md`) stay in regular git so they diff and review normally.
 - After cloning, run `git lfs install` once so frames are fetched and tracked correctly.
+- Also run `ln -s ../../scripts/pre-commit .git/hooks/pre-commit` once, so each commit rebuilds the skill
+  lists in `AGENTS.md`. Do not set `core.hooksPath`: it would disable the Git LFS hooks.
 
 ## Known risks
 
