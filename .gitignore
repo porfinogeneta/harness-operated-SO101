@@ -1,3 +1,4 @@
 .claude
 .superpowers
 docs/
+__pycache__/
