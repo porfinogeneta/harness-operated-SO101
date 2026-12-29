@@ -2,7 +2,7 @@
 
 Human-written control and perception tooling. **Read-only for the harness.** Harness-written helpers go in `learned/` or in a skill's `scripts/` (see `learn/write-script.md`).
 
-`build_skill_index.py` rebuilds the skill map in `skills/index/SKILL.md` from skill frontmatter; its tests are `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. It was added at the human's request.
+`build_skill_index.py` rebuilds the skill list in `AGENTS.md` from skill frontmatter and warns about format breaks; its tests are `python3 -B -m unittest discover -s scripts -p 'test_*.py'`. It was added at the human's request.
 
 This file describes the robot MCP server (setup, coordinates, replies, cameras). If it disagrees with the server's live tool list, the live list wins.
 
@@ -31,7 +31,7 @@ Robot base frame, origin at the centre of the base on the table. x = forward, y 
 
 ## Tools
 
-The primitives, their arguments and quirks are listed in `skills/index/SKILL.md`.
+The primitives and their arguments are in the server's live tool list.
 
 ## Replies
 

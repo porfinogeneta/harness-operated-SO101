@@ -6,12 +6,14 @@ The scaffold is plain files (markdown, scripts, logs) plus an MCP server for rob
 
 ## Idea
 
-1. The harness reads `AGENTS.md`, a short map of the repo and the rules.
-2. It reads the skill index and opens the one skill that fits. If none fits, it improvises from the robot primitives.
-3. Every episode is logged, failures included.
-4. After enough consistent successes the harness **proposes** a skill. A human approves it.
-5. Skills are re-verified periodically with human feedback, so they don't rot.
-6. The harness records what it learns about the environment as soft constraints.
+1. The harness reads `AGENTS.md`: the rules and the list of all skills.
+2. It opens the skills that fit. If none fits, it improvises from the robot primitives.
+3. Before moving, it asks the human for success criteria.
+4. Every episode is logged, failures included.
+5. One success creates a skill. Later runs update and fix it.
+6. A human verifies the recorded end result and marks the skill `human_approved`.
+
+Skills are knowledge that makes the agent's work easier. Nothing forces the agent to follow them.
 
 Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter plus progressive disclosure), adapted to a physical robot.
 
@@ -19,59 +21,41 @@ Inspiration: Voyager-style skill libraries and Claude-style skills (frontmatter 
 
 | Path | Purpose | Written by |
 |---|---|---|
-| `AGENTS.md` | Global rules for the harness | human |
-| `skills/index/SKILL.md` | Primitives and the generated skill map | human text, generated map |
-| `skills/<name>/` | One skill: `SKILL.md`, `constraints.md`, `scripts/`, `runs/`, `images/` | harness proposes, human approves |
+| `AGENTS.md` | Rules and the generated skill list | human text, generated list |
+| `skills/<name>/` | One skill: `SKILL.md`, `scripts/`, `references/`, `assets/`, `runs/` | harness; human approves |
 | `skills/_template/` | Skill file format | human |
-| `skills/_proposed/` | Draft skills awaiting approval | harness |
 | `learn/` | Procedures for *how to learn* | human |
 | `constraints/hard.md` | Safety limits, enforced in MCP server code. Read-only for the harness | human |
 | `constraints/soft.md` | General guidelines and observations, with provenance | both |
 | `scripts/` | Human-written tooling. Read-only for the harness | human |
 | `scripts/learned/` | Scripts for several skills, or with no skill yet | harness |
-| `runs/` | Episodes using several skills, or with no skill yet | harness |
+| `runs/` | New runs, and runs using several skills | harness |
 
 ## Design decisions
 
 ### Skills
-- A skill is a reusable sub-task, not a whole episode and not a single primitive. The hierarchy is primitives (code) → skills → tasks.
-- A skill's folder holds everything about it, so loading one skill gives its whole context. Its scripts stay with it; other skills call them by path, found through the index.
-- The skill map is generated from frontmatter, so it cannot silently fall behind.
-- A skill is **proposed, not written directly**. After **N = 3** consistent successes of the same kind of sub-task, the harness drafts it into `skills/_proposed/`, moves its runs and scripts there, and cites the run IDs. A human promotes it into `skills/`.
-- Three identical-condition successes are weak evidence. Prefer varied starting conditions (different position, orientation, lighting), and say so in the proposal if they were not varied.
-- Frontmatter holds `status`, `success_rate`, `supporting_runs`, `primitives`, `provides`, `uses`, preconditions, postconditions and parameters.
-- **`last_verified` is mandatory.** It is set when a skill is proposed; after that only `learn/reverify-skill.md` updates it.
-- Postconditions must be checkable from camera frames. That enables automatic verification, so humans are needed for bootstrapping and re-verification instead of for every run.
+- A skill is a reusable sub-task. Its format follows [skills-best-practices](https://github.com/mgechev/skills-best-practices); the rules are in `learn/create-skill.md`.
+- Frontmatter is `name`, `description` and `human_approved`. There are no statuses or success counts.
+- The skill list is generated into `AGENTS.md`, so the agent sees every skill without looking for it. `python3 scripts/build_skill_index.py` also warns about format breaks and blocks nothing.
+- `human_approved` is `false` on creation and after every change. Only a human sets `true`.
 
-### Failures
-- Failures are logged with the same care as successes and never deleted.
-- Each failed run gets a short `failure_mode` label. Recovering from a failure is not special: if it is worth a skill, it becomes one like any other, and the parent lists it under `uses`.
-
-### Run logs
-- A run folder holds `run.md` (task, skill used, outcome, verification, human feedback, failure mode), `steps.jsonl` (one line per primitive call, with poses before and after) and `frames/`.
-- Single-skill runs live in the skill's `runs/`; runs using several skills, or none yet, live in the top-level `runs/`.
-- Skills are distilled from runs. Runs stay as the raw record, so a bad skill can be debugged and re-distilled.
+### Runs and success
+- The human states the success criteria before execution, so the agent cannot redefine success afterwards.
+- A run records the criteria, each primitive call and the final camera frames, so a human can verify it.
+- A skill keeps its runs, as the evidence behind it.
 
 ### Images and perception
-- Robot state is more than joint positions. It is also what is happening in the scene.
 - There are **three cameras** (`side_left`, `side_right`, `wrist`). Every tool reply includes all three images.
 - The robot server does not save frames; the harness copies them from its tool-results folder.
-- Planned, not built: a **virtual grid** overlay with labelled cells and the robot base marked, to help the harness see where things are and where the robot is.
-- For the grid to work as grounding, cell labels should map to workspace coordinates the primitives can use. With cameras that assume a table plane, height is not observed. How height is handled should be documented per camera.
-- Skills keep reference images in their own `images/` and load them on demand. Images are expensive in context and are used as success/failure examples, not as the control signal.
+- Planned, not built: a **virtual grid** overlay with labelled cells.
 
 ### Constraints
-- **Hard constraints** (joint limits, workspace bounds, speed, gripper force, forbidden regions) belong in the MCP server code. `constraints/hard.md` documents which are enforced today and which are not. The harness cannot edit them. If the server rejects or clips a command and that blocks the task, the harness stops and tells the human.
-- **Soft constraints** are guidelines and observations the harness learns (`learn/understand-environment.md`): general ones in `constraints/soft.md`, skill-specific ones in the skill's `constraints.md`. Each entry has provenance: source (run ID or human), date and confidence. Human entries override harness entries. Contradicted entries are marked superseded, not silently deleted.
+- **Hard constraints** belong in the MCP server code. `constraints/hard.md` documents which are enforced. If the server rejects or clips a command and that blocks the task, the harness stops and tells the human.
+- **Soft constraints** are what the harness learns: general ones in `constraints/soft.md`, skill-specific ones in the skill's `references/`.
 
 ### Scripts
-- Human-written scripts in `scripts/` (robot control, capture, grid) are read-only for the harness.
-- The harness may write helper scripts into a skill's `scripts/` or `scripts/learned/`, but only when necessary (`learn/write-script.md`). They must not send motion commands directly, since motion goes through the MCP primitives so hard limits always apply. They are tested against logged data before live use, and a human decides whether to keep them.
-
-### Staleness
-- Skills go stale (lighting, a bumped camera, gripper wear). A skill is stale when `last_verified` is older than the window in `constraints/soft.md` (default 14 days) or the environment changed.
-- `learn/reverify-skill.md`: run the skill 1–3 times with a human giving feedback. Success updates `last_verified`. Mixed or failed results mark it `stale` and write the feedback into the skill. A skill that no longer applies is `deprecated`.
-- The re-verify procedure lives in `learn/`, since it is a maintenance procedure. It writes environment findings into the constraints file.
+- Human-written scripts in `scripts/` are read-only for the harness.
+- Harness-written scripts must not send motion commands; motion goes through the MCP primitives so hard limits always apply.
 
 ## Robot interface
 
@@ -94,24 +78,15 @@ move_position("HOME")       # start pose; also sets the jaws
 
 ## Known risks
 
-- A single success can be luck, especially on a low-cost arm with backlash and no force sensing. That is the reason for N = 3 and varied conditions.
-- Models are imprecise at pixel-level spatial reasoning. Without a calibrated mapping from grid cells to workspace coordinates, skills are blind joint trajectories.
+- A single success can be luck, especially on a low-cost arm with backlash and no force sensing. Later runs and human approval are the check.
+- Nothing forces the agent to follow the skill rules.
 - Safety in prose can be ignored, which is why hard limits are enforced in code.
-- Self-modifying files need to be revertable, so everything is in git.
-- Building the meta-learning layer before concrete primitives and one hand-made skill risks guessing the wrong abstractions.
-
-## Suggested order of work
-
-1. Grid overlay and calibration (human). Control tools and camera images exist in simulation.
-2. Review `constraints/hard.md` and add the missing limits before using real hardware.
-3. Hand-run a new skill to check that the skill template holds up.
-4. Evaluate: run the same task with two or three different harnesses and compare success rates. This tests whether the scaffold carries the intelligence or the harness does.
+- Self-modifying files need to be revertable, so commit skills and runs.
 
 ## Status
 
-Simulated arm; nothing run on hardware. Skills and their status: `skills/index/SKILL.md`. Open items:
+Simulated arm; nothing run on hardware. Skills: the list in `AGENTS.md`. Open items:
 
-- [x] MCP tool list documented in `skills/index/SKILL.md`
 - [x] Simulation limits documented in `constraints/hard.md`
 - [ ] Save camera frames from the server itself
 - [ ] Grid overlay and calibration

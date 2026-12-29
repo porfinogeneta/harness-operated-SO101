@@ -2,10 +2,8 @@
 
 One folder per episode, named `<YYYYMMDD-HHMMSS>-<task-slug>/`.
 
-| Episode | Goes in |
-|---|---|
-| Uses one skill | `skills/<name>/runs/` (`skills/_proposed/<name>/runs/` for a draft) |
-| Uses several skills, or no skill yet | `runs/` |
+Every run starts in `runs/`. When it creates or updates a skill, move it to `skills/<name>/runs/`.
+A run that used several skills stays in `runs/`.
 
 ```
 run.md          # frontmatter + short narrative
@@ -17,11 +15,15 @@ frames/         # step-<NNN>-<camera>.jpg, copied from the harness's tool-result
 
 ```yaml
 task: pick up the red cube
-skill_used: pick-cube             # or "none (improvised)"
+success_criteria:                 # from the human, before the first move
+  - cube is held clear of the table
+skills_used: []                   # skill names; empty when improvised
 outcome: success                  # success | partial | failure | aborted
-verification: human               # human | auto
-auto_check: "cube off the table in side_left and side_right"   # what was checked, if auto
-human_feedback: "ok"              # free text, verbatim
+end_result:                       # final frames, for the human to verify
+  - frames/final-side_left.jpg
+  - frames/final-side_right.jpg
+  - frames/final-wrist.jpg
+human_feedback: null              # free text, verbatim, if given
 failure_mode: null                # short label if not success, e.g. "cube slipped on lift"
 ```
 
