@@ -6,7 +6,7 @@ Do not edit any file and do not move the arm. Do the steps in order.
 1. **Discovery.** Read only `name` and `description` in the skill's frontmatter. Write 3 realistic
    requests that should certainly trigger the skill, and 3 similar ones that should not. Critique the
    description: is it too broad or vague? Suggest a rewrite if so.
-2. **Guidelines.** Read `learn/write-skill/SKILL.md`, then every file of the skill. Check every rule
+2. **Guidelines.** Read `../SKILL.md` (relative to this brief: `write-skill`), then every file of the skill. Check every rule
    under "Structure", "Frontmatter", "Instructions", "Scripts" and "Composing skills", one by one. For a
    skill in `skills/`, check that each claim under "Proven by" and "Success criteria" is supported by
    the cited `run.md`, `steps.jsonl` and frames.

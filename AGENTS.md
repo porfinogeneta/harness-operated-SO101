@@ -13,11 +13,12 @@ These say how to work and how to learn. **Before doing what a description covers
 `SKILL.md` in full and follow it.** Generated like the skill list; do not edit between the markers.
 
 <!-- BEGIN GENERATED LEARN MAP -->
-- **explore-environment** — Measures the arm's reach, accuracy, gripper, wrist and camera views by moving it, and records them in `constraints/soft.md`. Use when the human asks to explore or map the setup, when `constraints/soft.md` lacks measured entries about the arm (before the first task, or to finish an earlier exploration), or when the arm, cameras or table have changed. Don't use for a task once those entries exist, for recording a single observation (see `learn/understand-environment/SKILL.md`), or for reading documented limits. `learn/explore-environment/SKILL.md`
-- **run-and-log** — Runs a robot task as a recorded run, from the human's success criteria to the final camera frames. Use when the human asks the arm to achieve a result in the scene, such as picking, placing, pushing, stacking or sorting, including a retry. Don't use for looking only, direct one-off commands such as homing or opening the gripper, probing moves made only to observe the environment, or reading and editing files. `learn/run-and-log/SKILL.md`
-- **understand-environment** — Records environment observations as soft constraints with provenance. Use when a session starts in a new setup or a run reveals something about the arm, cameras, table or lighting. Don't use for hard safety limits. `learn/understand-environment/SKILL.md`
-- **write-script** — Writes and tests a small helper script for perception or computation. Use when the same multi-step computation is needed repeatedly. Don't use for sending motion commands or for one-off arithmetic. `learn/write-script/SKILL.md`
-- **write-skill** — Creates and updates skills in skills/ or learn/ following skills best practices. Use when a run has succeeded, a run has failed on a task a skill covers, or a skill is wrong or incomplete. Don't use for partial or aborted runs, or for a single helper script. `learn/write-skill/SKILL.md`
+- **explore-environment** — Measures a new setup by moving the arm (reach, accuracy, gripper, wrist, camera views) and records the results as soft constraints. Use when the human asks to explore, map or resume exploring the setup, after the arm, cameras or table change, or before a first task when `constraints/soft.md` has no reach measurements (run this, then the task). Don't use for tasks in a measured setup, for recording a single observation, or for reading documented limits. `learn/explore-environment/SKILL.md`
+- **maintain-skills** — Tidies all task skills by moving general constraints to the global file, removing bloat and merging duplicate scripts, then lists skills awaiting approval. Use when the human asks to tidy, audit or clean up skills. Don't use for creating or updating a skill from a run, or for writing a single helper script. `learn/maintain-skills/SKILL.md`
+- **plan-task** — Splits a compound robot task into subtasks, gets the human's approval, then reuses or learns a skill for each and runs them as one recorded run. Use when the human asks for a result that needs several skills or one skill repeated over several objects, such as sorting by colour, tidying objects into places or building a stack from several objects. Don't use for one action on one object, such as a single pick or push, for looking only, for direct one-off commands, or for exploring the setup. `learn/plan-task/SKILL.md`
+- **run-and-log** — Runs a robot task as a recorded run, from the human's success criteria to the final camera frames. Use when the human asks the arm to achieve a result in the scene, such as picking, placing, pushing or stacking one object, including a retry. Don't use for compound tasks that need several skills or one skill over several objects (see plan-task), for looking only, direct one-off commands such as homing or opening the gripper, probing moves made only to observe the environment, or reading and editing files. `learn/run-and-log/SKILL.md`
+- **write-script** — Writes and tests a small command-line helper script that reads camera frames or run logs and computes results. Use when the human asks for a helper script, or a run or skill needs a fragile or repeated multi-step computation. Don't use for scripts that move the arm, for one-off arithmetic, or for creating or updating a skill. `learn/write-script/SKILL.md`
+- **write-skill** — Creates and updates skills in skills/ or learn/ following skills best practices. Use when a run has succeeded, a run has failed on a task a skill covers, a plan-task checkpoint calls for it, or a skill is wrong or incomplete. Don't use for other partial or aborted runs, or for a single helper script. `learn/write-skill/SKILL.md`
 <!-- END GENERATED LEARN MAP -->
 
 ## Start here
@@ -48,13 +49,13 @@ No skills yet.
 ## Rules
 
 1. **Primitives come from the MCP server's tool list.**
-2. **Use skills first.** They are knowledge: use a fitting one whether or not a human has approved it, and fix it when it is wrong. A task or a skill may use several skills.
-3. **Ask for success criteria before starting a task**, then log the run, whatever the outcome (`learn/run-and-log/SKILL.md`). Direct one-off commands (homing, opening the gripper) and probing moves made only to observe need neither.
+2. **Use skills first.** They are knowledge: use a fitting one whether or not a human has approved it, and add a note to its `constraints/soft.md` when it is wrong. A task or a skill may use several skills.
+3. **Ask for success criteria before starting a task**, then log the run, whatever the outcome (`learn/run-and-log/SKILL.md`; a task needing several skills or objects: `learn/plan-task/SKILL.md`). Direct one-off commands (homing, opening the gripper) and probing moves made only to observe need neither.
 4. **Look before and after every action.** Call `get_robot_state` before the first move; every tool reply then includes the pose and all camera images. Check them; do not act on a stale view.
 5. **Never edit** `constraints/hard.md` or human-written files in `scripts/`. If a hard limit blocks you, stop and tell the human.
 6. **One success makes a skill** (`learn/write-skill/SKILL.md`). Update the existing one instead of making a duplicate. Never set `human_approved: true`.
 7. **Write a script only when necessary** (`learn/write-script/SKILL.md`).
-8. **Record environment observations** with provenance (`learn/understand-environment/SKILL.md`).
+8. **Record environment observations** with provenance, in the format at the top of `constraints/soft.md`.
 9. When unsure or something looks unsafe, stop and ask the human.
 
 ## Cameras

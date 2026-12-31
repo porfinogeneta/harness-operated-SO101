@@ -1,6 +1,6 @@
 ---
 name: run-and-log
-description: Runs a robot task as a recorded run, from the human's success criteria to the final camera frames. Use when the human asks the arm to achieve a result in the scene, such as picking, placing, pushing, stacking or sorting, including a retry. Don't use for looking only, direct one-off commands such as homing or opening the gripper, probing moves made only to observe the environment, or reading and editing files.
+description: Runs a robot task as a recorded run, from the human's success criteria to the final camera frames. Use when the human asks the arm to achieve a result in the scene, such as picking, placing, pushing or stacking one object, including a retry. Don't use for compound tasks that need several skills or one skill over several objects (see plan-task), for looking only, direct one-off commands such as homing or opening the gripper, probing moves made only to observe the environment, or reading and editing files.
 ---
 
 # run-and-log — running a task
@@ -18,11 +18,15 @@ Paths starting with `../` or `scripts/` are relative to this folder. `runs/` is 
 Keep every run folder, whatever the outcome.
 
 ## Steps
+If the task needs several skills, or one skill over several objects, run the skill in
+`../plan-task/SKILL.md` instead.
+
 1. If a `../../runs/*/run.md` has `outcome: null`, that run was interrupted: set it to `aborted` and say so
    in its narrative.
 2. Read `../../constraints/soft.md`.
 3. Open the `SKILL.md` of every skill under "Skills" in `../../AGENTS.md` that fits the task, approved or
-   not, and read its `constraints/soft.md`.
+   not, and read its `constraints/soft.md`. Where an entry there contradicts a step of that `SKILL.md`,
+   follow the entry.
 4. Ask the human for the success criteria. If the request already states them, repeat them back and ask
    for confirmation. Do not move the arm before the human answers. If a fitting skill has different
    success criteria, state the difference and ask how to proceed.
@@ -44,8 +48,8 @@ Keep every run folder, whatever the outcome.
     narrative in `run.md`.
 14. Report the result per criterion to the human and ask for comments. Write them verbatim into
     `human_feedback`, or leave `null`.
-15. If the run showed something about the arm, cameras, table or lighting, run the skill in
-    `../understand-environment/SKILL.md`, whatever the outcome.
+15. If the run showed something about the arm, cameras, table or lighting, record it as described at the top of
+    `../../constraints/soft.md`, whatever the outcome.
 16. If `outcome` is `success` or `failure`, run the skill in `../write-skill/SKILL.md`.
 
 A retry is a new run: confirm that the criteria still apply, and ask the human to reset the scene if it

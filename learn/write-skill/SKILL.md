@@ -1,6 +1,6 @@
 ---
 name: write-skill
-description: Creates and updates skills in skills/ or learn/ following skills best practices. Use when a run has succeeded, a run has failed on a task a skill covers, or a skill is wrong or incomplete. Don't use for partial or aborted runs, or for a single helper script.
+description: Creates and updates skills in skills/ or learn/ following skills best practices. Use when a run has succeeded, a run has failed on a task a skill covers, a plan-task checkpoint calls for it, or a skill is wrong or incomplete. Don't use for other partial or aborted runs, or for a single helper script.
 ---
 
 # write-skill — creating and updating skills
@@ -9,15 +9,33 @@ A skill is knowledge that makes the next task easier: a reusable sub-task ("pick
 not a whole episode and not a single primitive. Follow every rule below. The rules are those of
 [skills-best-practices](https://github.com/mgechev/skills-best-practices) plus this repository's own.
 
+Run commands from this folder. Paths in commands, paths starting with `../` and
+`constraints/reviewer.md` are relative to it. `<skill>/` is the folder of the skill being written: `../../skills/<name>/`, or
+`../<name>/` for a skill in `learn/`.
+
 ## When
 | Run | A skill covers it | No skill covers it |
 |---|---|---|
-| Success | update the skill | create a skill |
-| Failure | update the skill (error handling) | only log the run |
+| Success | add a note, if the run showed something new | create a skill |
+| Failure | add a note | only log the run |
 
-For a partial or aborted run, keep the run folder and change no skill. One success is enough; success
-means the criteria the human gave before the run. Never make a second skill for something an existing
+An existing `SKILL.md` is not edited: what broke, what fixed it and what was new go in that skill's
+`constraints/soft.md` (a **note**). Edit an existing `SKILL.md` only when the human asks for that change.
+A skill created in the current run is not yet existing: it may be edited until step 13 commits it.
+
+For a partial or aborted run, keep the run folder and change no skill, except at a checkpoint. A
+**checkpoint** is a finished subtask inside a `../plan-task/SKILL.md` run: create or annotate the skill
+at once (or note a sequence skill when the run ends early), even though the run is unfinished, and keep what it taught however the run ends. At a
+checkpoint, do steps 1 to 8 and leave steps 9 to 13 until the run has ended.
+
+One success is enough; success
+means the criteria the human gave before the run, or approved before the subtask started. Never make a second skill for something an existing
 one covers. A skill is usable at once.
+
+## Sequence skills
+A sequence skill records which skills a compound task used and in what order. It is a skill in `skills/`
+whose steps only say "Run the skill in `../<name>/SKILL.md`" with the object and target, under
+whole-task success criteria. It copies no step of those skills and records no single episode's moves.
 
 ## Structure
 ```
@@ -49,7 +67,7 @@ one covers. A skill is usable at once.
   - Good: "Creates and builds React components using Tailwind CSS. Use when the user wants to update
     component styles or UI logic. Don't use it for Vue, Svelte, or vanilla CSS projects."
 - `human_approved` (skills in `skills/` only): write only `false`, and reset it on every change. Only
-  the human sets `true`.
+  the human sets `true`. Adding a note leaves it unchanged.
 
 ## Instructions
 - Write for agents, not humans.
@@ -71,30 +89,39 @@ one covers. A skill is usable at once.
 
 ## Composing skills
 A skill may include other skills conditionally or be made of subskills. In the step that needs one,
-write "Run the skill in `../<name>/SKILL.md`"; do not copy its steps.
+write "Run the skill in `<relative path>/SKILL.md`", relative to the including skill's folder
+(`../<name>/` from a sibling, `../../learn/<name>/` from `skills/`); do not copy its steps.
 
 ## Procedure
+If no run led to the change (the human asked for it, or a skill was found to be wrong), skip steps 1, 4,
+5 and 7, and change only what the human asked for or an observation showed.
+
 1. Read the run's `run.md` and `steps.jsonl`.
-2. For a new skill, run `cp -R skills/_template skills/<name>`. Otherwise edit the existing one.
-3. Write `SKILL.md` by the rules above. Cite a successful run under "Proven by"; put what a failed run
-   taught under "Error handling" with its run ID. Delete what the run showed to be wrong.
-4. Move the run into `skills/<name>/runs/` and cite it as `runs/<run-folder>/`. A run that used or
-   created several skills stays in `runs/`; cite it as `../../runs/<run-folder>/`.
-5. Write what the run showed about this task into `constraints/soft.md`, in the entry format of
-   `../understand-environment/SKILL.md`.
-6. Move scripts written for this skill from `scripts/learned/` into `scripts/`, and name each in the
-   step that runs it. To write one, run the skill in `../write-script/SKILL.md`.
-7. Copy success and failure frames worth reusing into `assets/`.
-8. Run `python3 scripts/build_skill_index.py` and fix its warnings.
-9. Spawn a subagent to review the skill critically, for every new or changed skill. Give it the brief
-   in `constraints/reviewer.md` and the skill folder path, and none of the conversation, so it judges
-   only what is written.
+2. For a new skill, run `cp -R ../../skills/_template ../../skills/<name>`. For an existing skill, skip
+   step 3 and cite nothing new in its `SKILL.md`. If the human asked for a change to it, do step 3 for
+   that change only.
+3. Write `<skill>/SKILL.md` by the rules above. Cite the successful run under "Proven by"; at a
+   checkpoint, cite the run folder, subtask number and step range that met the criteria.
+4. Move the run from `../../runs/` into `<skill>/runs/` and cite it as `runs/<run-folder>/`. A run that
+   used or created several skills, or is a `plan-task` run, stays in `../../runs/`; cite it as
+   `../../runs/<run-folder>/`.
+5. Write what the run showed about this task into `<skill>/constraints/soft.md`, in the entry format at the top of
+   `../../constraints/soft.md`, with the run folder as source.
+6. Move scripts written for this skill from `../../scripts/learned/` into `<skill>/scripts/`, and name each in the
+   step that runs it (for an existing skill, name it in a note instead). To write one, run the skill in `../write-script/SKILL.md`.
+7. Copy success and failure frames worth reusing into `<skill>/assets/`.
+8. Run `python3 ../../scripts/build_skill_index.py` and fix its warnings.
+9. If only notes were added to an existing skill, skip to step 12. Otherwise spawn a subagent to review
+   the skill critically. Give it the brief in
+   `constraints/reviewer.md` and the folder of `<skill>/`, both as absolute paths, and none of the
+   conversation, so it judges only what is written.
 10. Fix each finding, or tell the human why it is wrong. Answer each edge-case question in the skill,
     under "Error handling". Move dense rules and large templates into `constraints/` or `assets/`.
 11. After fixes, run the script again and repeat step 9 once with a new subagent.
 12. Tell the human what changed and where the end result is, so they can verify it. After setting
     `human_approved: true`, the human reruns the script so the skill list shows it.
-13. Commit the skill and the run.
+13. Commit the skill, the run, `AGENTS.md` and any other file this procedure changed. Name each path
+    (`git add <paths>`, then `git commit -- <paths>`), so unrelated changes stay out.
 
 ## Error handling
 - If the harness cannot spawn subagents, apply `constraints/reviewer.md` directly and tell the human
@@ -102,4 +129,4 @@ write "Run the skill in `../<name>/SKILL.md`"; do not copy its steps.
 - If findings remain after the second review, list them to the human.
 - If the script warns about a missing folder, create it with an empty `.gitkeep` so git keeps it.
 - If a step cannot be written without guessing, leave the guess out and say what is unknown in
-  `constraints/soft.md`.
+  `<skill>/constraints/soft.md`.

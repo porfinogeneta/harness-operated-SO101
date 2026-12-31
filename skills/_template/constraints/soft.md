@@ -1,5 +1,5 @@
 # Constraints of this skill
 
-Entry format: `learn/understand-environment/SKILL.md`. Human entries override harness entries.
+Entry format: the top of `constraints/soft.md` in the repository root. Human entries override harness entries.
 
 ## Entries
